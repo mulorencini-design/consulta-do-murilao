@@ -15,7 +15,7 @@ for r in csv.DictReader(open(raiz / "dados/pokedex.csv", encoding="utf-8-sig")):
             "s": [int(r[k] or 0) for k in ("hp", "atk", "def", "spatk", "spdef", "spd")],
             "a": int(r["alcance_pvp_casas"] or 1),
             "p": r["passiva_pvp"], "c": r["como_captura"],
-            "h": r["nivel_hunt"], "m": [],
+            "h": r["nivel_hunt"], "v": int(r["preco_npc"] or 0), "m": [],
             # tem Shiny no jogo quando a Pokedex traz chance de shiny (Outland, lendários e bosses não trazem)
             "sh": int(any(r[k] for k in r if k.startswith("shiny_"))),
         }
