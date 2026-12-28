@@ -1,57 +1,57 @@
 {
  "alto": {
   "temporada": "2026-12-27",
-  "amostra": 36236022,
+  "amostra": 40220290,
   "linhas": [
    [
     "Charizard",
-    11.26,
+    11.36,
     50.0
    ],
    [
     "Blastoise",
-    8.66,
-    49.7
+    8.72,
+    49.8
    ],
    [
     "Tyranitar",
-    6.66,
+    6.64,
     50.3
    ],
    [
     "Venusaur",
-    5.82,
+    5.84,
     49.9
    ],
    [
     "Abomasnow",
-    3.16,
+    3.14,
     50.2
    ],
    [
     "Garchomp",
-    2.44,
-    50.7
+    2.41,
+    50.8
    ],
    [
     "Dragonite",
-    2.28,
+    2.29,
     50.4
    ],
    [
     "Infernape",
-    2.13,
+    2.12,
     50.3
+   ],
+   [
+    "Furious Scizor",
+    2.11,
+    49.4
    ],
    [
     "Camerupt",
     2.08,
-    49.9
-   ],
-   [
-    "Furious Scizor",
-    2.06,
-    49.4
+    50.0
    ],
    [
     "Rhyperior",
@@ -61,52 +61,47 @@
    [
     "Brave Tyranitar",
     1.54,
-    50.0
+    50.1
    ],
    [
     "Gengar",
-    1.35,
-    49.9
+    1.36,
+    50.0
    ],
    [
     "Mega Charizard Y",
-    1.34,
+    1.29,
     51.6
    ],
    [
     "Swampert",
-    1.28,
-    50.3
+    1.27,
+    50.4
    ],
    [
     "Mega Tyranitar",
-    1.23,
+    1.19,
     52.0
    ],
    [
     "Enraged Typhlosion",
-    1.06,
-    49.3
+    1.07,
+    49.4
    ],
    [
     "Whiscash",
-    1.01,
+    1.0,
     50.4
    ],
    [
     "Gyarados",
-    0.97,
-    50.4
+    0.96,
+    50.5
    ],
    [
     "Alakazam",
-    0.78,
+    0.79,
     49.9
-   ],
-   [
-    "Vespiquen",
-    0.75,
-    50.7
    ],
    [
     "Floatzel",
@@ -114,28 +109,33 @@
     50.2
    ],
    [
-    "Sceptile",
-    0.73,
-    50.1
+    "Vespiquen",
+    0.74,
+    50.7
    ],
    [
-    "Glaceon",
-    0.71,
-    50.6
+    "Sceptile",
+    0.73,
+    50.2
    ],
    [
     "Metagross",
     0.71,
-    50.4
+    50.5
+   ],
+   [
+    "Glaceon",
+    0.7,
+    50.6
    ],
    [
     "Lucario",
-    0.71,
+    0.7,
     50.6
    ],
    [
     "Meganium",
-    0.68,
+    0.69,
     50.1
    ],
    [
@@ -149,39 +149,39 @@
     49.7
    ],
    [
-    "Snorlax",
-    0.57,
-    50.6
-   ],
-   [
     "Golem",
     0.57,
     49.9
    ],
    [
-    "Rampardos",
-    0.56,
-    50.4
+    "Snorlax",
+    0.57,
+    50.6
    ],
    [
-    "Gardevoir",
-    0.51,
+    "Rampardos",
+    0.55,
     50.4
    ],
    [
     "Ancient Pupitar",
-    0.5,
+    0.52,
     48.4
    ],
    [
-    "Chandelure",
+    "Gardevoir",
     0.5,
-    50.9
+    50.5
    ],
    [
     "Electivire",
     0.49,
-    50.1
+    50.2
+   ],
+   [
+    "Chandelure",
+    0.49,
+    51.0
    ],
    [
     "Ancient Dragonite",
@@ -189,29 +189,29 @@
     50.3
    ],
    [
-    "Mega Blastoise",
-    0.42,
-    52.0
-   ],
-   [
-    "Jynx",
-    0.42,
-    50.6
-   ],
-   [
     "Steelix",
     0.41,
     49.4
    ],
    [
-    "Volcarona",
+    "Jynx",
     0.41,
+    50.7
+   ],
+   [
+    "Mega Blastoise",
+    0.41,
+    51.9
+   ],
+   [
+    "Volcarona",
+    0.4,
     50.9
    ],
    [
     "Psy Jynx",
-    0.39,
-    50.3
+    0.38,
+    50.2
    ],
    [
     "Milotic",
@@ -220,7 +220,7 @@
    ],
    [
     "Hard Golem",
-    0.37,
+    0.38,
     49.5
    ],
    [
@@ -231,17 +231,12 @@
    [
     "Torterra",
     0.36,
-    50.6
+    50.7
    ],
    [
     "Mega Venusaur",
-    0.36,
-    52.0
-   ],
-   [
-    "Mega Charizard X",
-    0.34,
-    51.8
+    0.35,
+    52.1
    ],
    [
     "Magmortar",
@@ -249,14 +244,9 @@
     50.3
    ],
    [
-    "Slaking",
-    0.34,
-    50.6
-   ],
-   [
-    "Roserade",
+    "Mega Charizard X",
     0.33,
-    50.7
+    51.8
    ],
    [
     "Ninjask",
@@ -264,19 +254,24 @@
     50.0
    ],
    [
+    "Slaking",
+    0.33,
+    50.7
+   ],
+   [
     "Raichu",
     0.33,
-    50.2
+    50.4
+   ],
+   [
+    "Roserade",
+    0.33,
+    50.7
    ],
    [
     "Magnezone",
     0.32,
-    50.5
-   ],
-   [
-    "Staraptor",
-    0.32,
-    50.5
+    50.4
    ],
    [
     "Brave Blastoise",
@@ -284,14 +279,14 @@
     49.9
    ],
    [
+    "Staraptor",
+    0.31,
+    50.5
+   ],
+   [
     "Leavanny",
     0.3,
     50.9
-   ],
-   [
-    "Mega Dragonite",
-    0.3,
-    52.3
    ],
    [
     "Kabutops",
@@ -299,14 +294,9 @@
     49.9
    ],
    [
-    "Mega Camerupt",
+    "Mega Dragonite",
     0.29,
-    52.3
-   ],
-   [
-    "Feraligatr",
-    0.29,
-    50.3
+    52.4
    ],
    [
     "Toxic Toxicroak",
@@ -314,14 +304,19 @@
     49.3
    ],
    [
+    "Feraligatr",
+    0.28,
+    50.4
+   ],
+   [
     "Furious Magmar",
     0.28,
     49.1
    ],
    [
-    "Mega Garchomp",
+    "Mega Camerupt",
     0.28,
-    52.5
+    52.3
    ],
    [
     "Ampharos",
@@ -329,9 +324,14 @@
     50.3
    ],
    [
+    "Mega Garchomp",
+    0.27,
+    52.6
+   ],
+   [
     "Wormadam",
     0.27,
-    50.6
+    50.7
    ],
    [
     "Empoleon",
@@ -341,17 +341,17 @@
    [
     "Salamence",
     0.26,
-    50.7
+    50.9
    ],
    [
     "Brute Rhydon",
-    0.24,
+    0.25,
     49.3
    ],
    [
     "Machamp",
     0.24,
-    50.1
+    50.2
    ],
    [
     "Brave Nidoking",
@@ -361,7 +361,7 @@
    [
     "Vaporeon",
     0.24,
-    50.3
+    50.4
    ],
    [
     "Shiftry",
@@ -374,14 +374,9 @@
     50.8
    ],
    [
-    "Clefable",
-    0.22,
-    49.9
-   ],
-   [
     "Snover",
-    0.22,
-    49.1
+    0.23,
+    49.2
    ],
    [
     "Brave Venusaur",
@@ -389,14 +384,24 @@
     49.8
    ],
    [
-    "Mega Abomasnow",
+    "Clefable",
     0.22,
-    51.8
+    50.0
    ],
    [
     "Psy Exeggutor",
     0.21,
-    49.5
+    49.4
+   ],
+   [
+    "Mega Abomasnow",
+    0.21,
+    51.8
+   ],
+   [
+    "Ancient Meganium",
+    0.2,
+    49.6
    ],
    [
     "Hydreigon",
@@ -404,34 +409,24 @@
     51.4
    ],
    [
-    "Ancient Meganium",
-    0.2,
-    49.5
-   ],
-   [
     "Shedinja",
     0.19,
     49.9
    ],
    [
-    "Mega Swampert",
-    0.19,
-    52.2
-   ],
-   [
     "Brave Alakazam",
-    0.18,
+    0.19,
     49.3
    ],
    [
     "Magma Magcargo",
-    0.18,
+    0.19,
     49.4
    ],
    [
-    "Mamoswine",
+    "Mega Swampert",
     0.18,
-    50.3
+    52.1
    ],
    [
     "Flygon",
@@ -439,19 +434,24 @@
     50.2
    ],
    [
+    "Mamoswine",
+    0.18,
+    50.3
+   ],
+   [
+    "Rhydon",
+    0.18,
+    48.4
+   ],
+   [
     "Bastiodon",
     0.18,
-    50.9
+    51.0
    ],
    [
     "Mega Gengar",
-    0.18,
-    52.0
-   ],
-   [
-    "Furious Gyarados",
     0.17,
-    50.7
+    52.0
    ],
    [
     "Jolteon",
@@ -459,29 +459,29 @@
     50.0
    ],
    [
-    "Mega Meganium",
+    "Pinsir",
     0.17,
-    52.6
+    48.9
    ],
    [
-    "Rhydon",
-    0.17,
-    48.4
-   ],
-   [
-    "Gallade",
-    0.17,
-    51.2
-   ],
-   [
-    "Annihilape",
+    "Furious Gyarados",
     0.17,
     50.8
    ],
    [
-    "Toxicroak",
+    "Annihilape",
     0.17,
-    50.2
+    50.9
+   ],
+   [
+    "Gallade",
+    0.17,
+    51.4
+   ],
+   [
+    "Mega Meganium",
+    0.17,
+    52.6
    ],
    [
     "Alolan Raichu",
@@ -489,19 +489,19 @@
     50.1
    ],
    [
-    "Pinsir",
+    "Toxicroak",
     0.16,
-    49.1
-   ],
-   [
-    "Mega Gyarados",
-    0.16,
-    52.4
+    50.2
    ],
    [
     "Togekiss",
     0.16,
-    50.8
+    50.9
+   ],
+   [
+    "Mothim",
+    0.15,
+    50.6
    ]
   ]
  },
