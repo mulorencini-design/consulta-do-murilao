@@ -1,0 +1,249 @@
+/* PokeIdle · Hub de consulta: sistema visual "Arena Noturna". Sem bibliotecas, sem rede. */
+
+/* 1. TOKENS (escuro é o padrão; claro só com <html data-theme="light">) */
+:root{
+  color-scheme:dark;
+  --bg:#0e0d16; --bg-2:#13121f; --sup:#191828; --sup-2:#212034; --sup-3:#2b2a42;
+  --ln:#2a2940; --ln-2:#3d3b5a;
+  --tx:#f1eff9; --tx-2:#bab6d0; --mut:#8a86a5;
+  --ac:#ffc845; --ac-2:#ffdc85; --ac-tx:#1c1503; --ac-bg:rgba(255,200,69,.12);
+  --ok:#46d9a0; --no:#ff6b7d; --warn:#ff9d4d;
+  --tier-s:#ff4f79; --tier-a:#ff9140; --tier-b:#f2c53d; --tier-c:#4fc978;
+  --r-1:6px; --r-2:10px; --r-3:14px; --r-4:20px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px;
+  --sombra:0 8px 24px rgba(0,0,0,.35); --sombra-g:0 30px 80px rgba(0,0,0,.6);
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --f-num:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --t:.16s ease;
+  --c:#8a86a5; /* cor de tipo herdada */
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f3f2f8; --bg-2:#eae9f2; --sup:#fff; --sup-2:#f4f3fa; --sup-3:#e8e6f2;
+  --ln:#dedcea; --ln-2:#c5c2d8;
+  --tx:#191729; --tx-2:#47445f; --mut:#6c6986;
+  --ac:#e0a100; --ac-2:#8a6300; --ac-tx:#1c1503; --ac-bg:rgba(224,161,0,.14);
+  --ok:#11875a; --no:#c92a43; --warn:#c4610f;
+  --sombra:0 6px 18px rgba(30,20,70,.10); --sombra-g:0 30px 80px rgba(30,20,70,.3);
+}
+
+/* 2. CORES DOS 18 TIPOS: use a classe no elemento (ou num pai) */
+.t-normal{--c:#8a8f7a}   .t-fire{--c:#e8622c}    .t-water{--c:#3d8be0}
+.t-grass{--c:#4caa45}    .t-electric{--c:#e3b012}.t-ice{--c:#4fbfc4}
+.t-fighting{--c:#bd3b2f} .t-poison{--c:#90459e}  .t-ground{--c:#b88a45}
+.t-flying{--c:#7f9be0}   .t-psychic{--c:#e5527f} .t-bug{--c:#8c9e1c}
+.t-rock{--c:#a0904c}     .t-ghost{--c:#62548f}   .t-dragon{--c:#5a48d6}
+.t-dark{--c:#5a4a44}     .t-steel{--c:#6f93a6}   .t-fairy{--c:#d977c2}
+
+/* 3. BASE */
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--tx);font:14px/1.45 var(--f);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(900px 380px at 50% -120px,rgba(122,92,255,.14),transparent 70%),var(--bg)}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;font-weight:800}
+h2{font-size:19px;letter-spacing:-.01em;font-weight:750}
+h3{font:700 11px/1.4 var(--f);color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+button,input,select{font:inherit;color:inherit}
+img{max-width:100%}
+.mut{color:var(--mut)} .ok{color:var(--ok)} .no{color:var(--no)} .warn{color:var(--warn)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}
+.row.entre{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:var(--s-4)}
+.grid{display:grid;gap:var(--s-4);grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+main,.pagina{max-width:1240px;margin:0 auto;padding:var(--s-5) var(--s-4) 80px}
+.cabeca{display:flex;gap:var(--s-4);align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:var(--s-4)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--sup-3);border:2px solid var(--bg);border-radius:9px}
+
+/* sprite pixel art */
+.sprite{image-rendering:pixelated;width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.28))}
+.sprite.s32{width:32px;height:32px;filter:none} .sprite.s48{width:48px;height:48px}
+.sprite.s96{width:96px;height:96px} .sprite.s128{width:128px;height:128px}
+
+/* 4. BARRA DE NAVEGAÇÃO */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:var(--s-4);padding:var(--s-2) var(--s-4);
+  background:color-mix(in srgb,var(--bg-2) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.marca i{width:28px;height:28px;border-radius:8px;background:var(--ac);position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.marca i::after{content:"";position:absolute;inset:9px;background:var(--ac-tx);box-shadow:0 0 0 3px var(--ac-2);border-radius:2px}
+.marca small{display:block;font:600 10px var(--f-mono);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.abas{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.aba{display:flex;align-items:center;gap:7px;white-space:nowrap;background:none;border:0;border-radius:var(--r-2);padding:9px 13px;color:var(--tx-2);font-weight:600;cursor:pointer;transition:var(--t)}
+.aba:hover{background:var(--sup-2);color:var(--tx)}
+.aba.on{background:var(--ac-bg);color:var(--ac-2);box-shadow:inset 0 -2px 0 var(--ac)}
+.aba svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav .busca{margin-left:auto;width:260px}
+
+/* 5. CONTROLES */
+.input,.select{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r-2);padding:8px 12px;min-height:36px;width:100%;transition:var(--t)}
+.input::placeholder{color:var(--mut)}
+.input:hover,.select:hover{border-color:var(--ln-2)}
+.input:focus,.select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-bg)}
+.select{width:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 14px;border-radius:var(--r-2);background:var(--sup-2);border:1px solid var(--ln);font-weight:650;cursor:pointer;transition:var(--t)}
+.btn:hover{background:var(--sup-3);border-color:var(--ln-2)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-tx)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.peq{min-height:26px;padding:2px 9px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--sup);border:1px solid var(--ln);border-radius:var(--r-3)}
+.seg button{background:none;border:0;border-radius:var(--r-2);padding:6px 13px;font-weight:650;color:var(--tx-2);cursor:pointer}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--sup-3);color:var(--tx);box-shadow:var(--sombra)}
+.seg button small{display:block;font:500 10px var(--f-mono);color:var(--mut)}
+.filtros{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center;margin-bottom:var(--s-4)}
+
+/* 6. TIPOS: ícone, chip, filtro */
+.tipo-ico{display:inline-block;flex:none;width:20px;height:20px;border-radius:50%;background:var(--c);overflow:hidden}
+.tipo-ico img{width:100%;height:100%;display:block}
+.tipo-ico.g{width:30px;height:30px}
+.tipo{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 3px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;
+  background:color-mix(in srgb,var(--c) 18%,var(--sup));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);color:color-mix(in srgb,var(--c) 45%,var(--tx))}
+.tipo .tipo-ico{width:18px;height:18px}
+.tipos{display:flex;flex-wrap:wrap;gap:var(--s-1)}
+.tipo-filtro{display:inline-flex;padding:3px;background:none;border:1px solid transparent;border-radius:50%;cursor:pointer;transition:var(--t)}
+.tipo-filtro:hover{border-color:var(--c);transform:translateY(-2px)}
+.tipo-filtro.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.tipo-filtros:has(.on) .tipo-filtro:not(.on){opacity:.4}
+.tipo-filtros{display:flex;flex-wrap:wrap;gap:2px}
+
+/* 7. CARTÕES genéricos */
+.card{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r-3);padding:var(--s-4)}
+.card>h3{margin-bottom:var(--s-3)}
+.stat-tiles{display:grid;gap:var(--s-3);grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat-tile{background:var(--sup);border:1px solid var(--ln);border-radius:var(--r-3);padding:var(--s-3) var(--s-4)}
+.stat-tile b{display:block;font:800 26px/1.1 var(--f-num);font-variant-numeric:tabular-nums}
+.stat-tile span{color:var(--mut);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-1);background:var(--sup-3);color:var(--tx-2);font:650 11px var(--f-mono);white-space:nowrap}
+.badge.ac{background:var(--ac-bg);color:var(--ac-2)}
+.letra{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--tc,var(--sup-3));color:#14101c;font:900 15px var(--f-num);flex:none}
+.letra.s{--tc:var(--tier-s)} .letra.a{--tc:var(--tier-a)} .letra.b{--tc:var(--tier-b)} .letra.c{--tc:var(--tier-c)}
+
+/* 8. CARD DE POKÉMON */
+.pokes{display:grid;gap:var(--s-2);grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.poke-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:var(--s-3) var(--s-1) var(--s-2);
+  background:transparent;border:1px solid transparent;border-radius:var(--r-3);text-align:center;cursor:pointer;transition:var(--t)}
+.poke-card:hover,.poke-card:focus-visible{background:var(--sup-2);border-color:var(--ln-2);transform:translateY(-2px);box-shadow:var(--sombra)}
+.poke-card .palco{display:grid;place-items:center;width:84px;height:72px;margin-bottom:4px;
+  background:radial-gradient(ellipse 50% 22% at 50% 86%,color-mix(in srgb,var(--c) 55%,transparent),transparent 72%),
+             radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 16%,transparent),transparent 68%)}
+.poke-card .marcas{position:absolute;top:6px;left:6px;display:flex;flex-direction:column;gap:3px}
+.poke-card .nome{max-width:100%;font-weight:700;font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+.poke-card .nota{font:850 22px/1.1 var(--f-num);font-variant-numeric:tabular-nums}
+.poke-card .meta{font-size:11px;color:var(--mut)}
+
+/* 9. TIER LIST */
+.tiers{display:flex;flex-direction:column;gap:var(--s-2)}
+.tier{--tc:var(--mut);display:grid;grid-template-columns:76px 1fr;background:var(--sup);border:1px solid var(--ln);border-radius:var(--r-3);overflow:hidden}
+.tier.s{--tc:var(--tier-s)} .tier.a{--tc:var(--tier-a)} .tier.b{--tc:var(--tier-b)} .tier.c{--tc:var(--tier-c)}
+.tier-rot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:var(--s-3) var(--s-1);
+  background:color-mix(in srgb,var(--tc) 10%,transparent);border-right:1px solid var(--ln)}
+.tier-rot b{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-2);background:var(--tc);color:#14101c;font:900 22px var(--f-num);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.tier-rot span{font-size:10px;color:var(--mut)}
+.tier>.pokes{padding:var(--s-2);min-height:96px}
+
+/* 10. MODAL DE FICHA (use <dialog class="modal">) */
+.modal{width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 32px);padding:0;overflow:auto;
+  background:var(--bg-2);color:var(--tx);border:1px solid var(--ln-2);border-radius:var(--r-4);box-shadow:var(--sombra-g)}
+.modal::backdrop{background:rgba(6,5,12,.72);backdrop-filter:blur(3px)}
+.ficha-topo{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s-4);align-items:center;padding:var(--s-5);border-bottom:1px solid var(--ln);
+  background:linear-gradient(115deg,color-mix(in srgb,var(--c) 26%,transparent),transparent 55%)}
+.ficha-topo h2{font-size:26px;display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}
+.ficha-id{font:600 11px var(--f-mono);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+.ficha-acoes{display:flex;gap:var(--s-2);align-self:start;flex-wrap:wrap;justify-content:flex-end}
+.ficha-sec{padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--ln)}
+.ficha-sec>h3{margin-bottom:var(--s-3)}
+.ficha-sec:last-child{border:0}
+.ficha-duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);border-bottom:1px solid var(--ln)}
+.ficha-duo>.ficha-sec{border:0}
+.ficha-duo>.ficha-sec+.ficha-sec{border-left:1px solid var(--ln)}
+
+/* 11. BARRAS DE STATUS: <div class="stat" style="--v:61%"> (v = valor/180) */
+.stat{display:grid;grid-template-columns:64px 34px 1fr;gap:var(--s-2);align-items:center;min-height:25px}
+.stat>span{font:600 11px var(--f-mono);color:var(--mut);text-transform:uppercase}
+.stat>b{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.stat>i,.barra{display:block;height:8px;border-radius:9px;background:var(--sup-3);overflow:hidden}
+.stat>i::after,.barra::after{content:"";display:block;height:100%;width:var(--v,0%);max-width:100%;border-radius:9px;background:var(--cor,var(--tx-2))}
+.stat.alto{--cor:var(--ok)} .stat.baixo{--cor:var(--no)}
+
+/* 12. FRAQUEZAS POR MULTIPLICADOR */
+.fraq{display:flex;flex-direction:column;gap:3px}
+.fraq-linha{display:grid;grid-template-columns:64px 1fr;gap:var(--s-3);align-items:center;background:var(--sup);border-radius:var(--r-2);overflow:hidden;min-height:40px}
+.fraq-linha>b{align-self:stretch;display:grid;place-items:center;font:850 15px var(--f-num);color:var(--mc,var(--tx-2));background:color-mix(in srgb,var(--mc,var(--mut)) 16%,transparent)}
+.fraq-linha>div{display:flex;flex-wrap:wrap;gap:var(--s-1);padding:6px 6px 6px 0}
+.fraq-linha.x55{--mc:var(--no)} .fraq-linha.x25{--mc:var(--warn)} .fraq-linha.x1{--mc:var(--mut)}
+.fraq-linha.x033{--mc:var(--ok)} .fraq-linha.x017{--mc:#35c9e0} .fraq-linha.x0{--mc:#a79bff}
+
+/* 13. TABELAS */
+.wrap{overflow-x:auto}
+.tabela{width:100%;border-collapse:collapse}
+.tabela th{font:700 10.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mut);text-align:left;padding:6px 10px;border-bottom:1px solid var(--ln-2)}
+.tabela td{padding:7px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.tabela tbody tr:hover{background:var(--sup-2)}
+.tabela .dir{text-align:right;font-variant-numeric:tabular-nums}
+
+/* link de pokémon com mini sprite, e fila de equipe */
+.poke-link{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;background:none;border:1px solid transparent;border-radius:var(--r-2);font-weight:650;cursor:pointer}
+.poke-link:hover{background:var(--sup-3);border-color:var(--ln-2)}
+.equipe{display:flex;flex-wrap:wrap;gap:var(--s-1)}
+.equipe>button{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:var(--r-2);border:1px solid var(--ln);background:var(--sup-2);cursor:pointer}
+.equipe>button:hover{border-color:var(--ac)}
+
+/* 14. TABULEIRO 5 CASAS */
+.tabuleiro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-2);padding:var(--s-3);border-radius:var(--r-4);border:1px solid var(--ln);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 24px,transparent 24px 48px),var(--bg-2)}
+.vaga{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);min-width:0;min-height:208px;padding:var(--s-3) var(--s-2);
+  border:2px dashed var(--ln-2);border-radius:var(--r-3);text-align:center}
+.vaga:hover{border-color:var(--ac);background:var(--ac-bg)}
+.vaga.cheia{border:1px solid color-mix(in srgb,var(--c) 45%,var(--ln));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 17%,var(--sup)),var(--sup) 70%)}
+.vaga .num-vaga{position:absolute;top:6px;left:9px;font:700 11px var(--f-mono);color:var(--mut)}
+.vaga .tirar{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:7px;border:0;background:var(--sup-3);cursor:pointer;line-height:1}
+.vaga .tirar:hover{background:var(--no);color:#1c0509}
+.vaga .mais{font:300 34px/1 var(--f);color:var(--mut)}
+
+/* 15. MEDIDOR 0-100: <div class="medidor bom" style="--v:72"><b>72</b><span>de 100</span></div> */
+.medidor{--v:0;--cor:var(--ac);position:relative;display:grid;place-content:center;flex:none;width:128px;height:128px;border-radius:50%;text-align:center;
+  background:conic-gradient(from 225deg,var(--cor) calc(var(--v)*2.7deg),var(--sup-3) 0 270deg,transparent 0)}
+.medidor::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--sup)}
+.medidor b,.medidor span{position:relative}
+.medidor b{font:900 40px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--cor)}
+.medidor span{font:600 10px var(--f-mono);color:var(--mut)}
+.medidor.bom{--cor:var(--ok)} .medidor.medio{--cor:var(--ac)} .medidor.ruim{--cor:var(--no)}
+.medidor.p{width:64px;height:64px} .medidor.p::before{inset:6px} .medidor.p b{font-size:20px} .medidor.p span{display:none}
+
+/* 16. LINHAS DE USO NO META: <button class="uso" style="--v:49%"> */
+.usos{display:flex;flex-direction:column;gap:3px}
+.uso{display:grid;grid-template-columns:28px 40px minmax(110px,190px) 1fr 64px;gap:var(--s-3);align-items:center;width:100%;padding:6px 12px;
+  background:var(--sup);border:1px solid var(--ln);border-radius:var(--r-2);text-align:left;cursor:pointer;transition:var(--t)}
+.uso:hover{background:var(--sup-2);border-color:var(--ln-2)}
+.uso.on{border-color:var(--ac);background:var(--ac-bg)}
+.uso .pos{font:700 12px var(--f-mono);color:var(--mut);text-align:center}
+.uso .quem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;font-weight:700}
+.uso .quem .row{gap:3px}
+.uso .barra{--cor:var(--c);height:10px}
+.uso .pct{text-align:right;font:850 16px var(--f-num);font-variant-numeric:tabular-nums}
+.uso .pct small{display:block;font:500 10px var(--f-mono);color:var(--mut)}
+
+/* vazio */
+.vazio{padding:var(--s-6);text-align:center;color:var(--mut);border:1px dashed var(--ln-2);border-radius:var(--r-3)}
+
+/* 17. TELAS MENORES */
+@media(max-width:1040px){.nav{flex-wrap:wrap}.nav .abas{order:3;width:100%}}
+@media(max-width:700px){
+  main,.pagina{padding:var(--s-4) var(--s-3) 60px}
+  .nav .busca{width:auto;flex:1;min-width:0} .marca small{display:none}
+  .pokes{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .tier{grid-template-columns:1fr} .tier-rot{flex-direction:row;border-right:0;border-bottom:1px solid var(--ln)}
+  .ficha-topo{grid-template-columns:auto 1fr;padding:var(--s-4)} .ficha-acoes{grid-column:1/-1;justify-content:flex-start}
+  .ficha-duo{grid-template-columns:1fr} .ficha-duo>.ficha-sec+.ficha-sec{border-left:0;border-top:1px solid var(--ln)}
+  .ficha-sec{padding:var(--s-4)}
+  .tabuleiro{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .uso{grid-template-columns:22px 36px 1fr 52px;gap:var(--s-2)} .uso .barra{grid-column:3/-1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.modal:focus,.modal:focus-visible{outline:none}
