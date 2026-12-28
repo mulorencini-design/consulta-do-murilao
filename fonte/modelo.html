@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PokeIdle · Consulta</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="marca"><i></i><div>PokeIdle · Consulta<small>hub de consulta</small></div></div>
+  <nav class="abas" id="abas" aria-label="Seções"></nav>
+  <div class="busca-caixa">
+    <input id="busca" class="input" placeholder="Buscar Pokémon  ( / )" aria-label="Buscar Pokémon por nome ou número" autocomplete="off">
+    <div id="sug" class="sug" role="listbox" hidden></div>
+  </div>
+  <button class="btn redondo" id="abre-ajuda" aria-label="Como as notas são feitas" title="Como as notas são feitas">?</button>
+</header>
+<main class="stack" id="m"></main>
+<div id="barra" class="barra-time" hidden></div>
+<dialog class="modal" id="ficha" aria-labelledby="ficha-nome" tabindex="-1"></dialog>
+<dialog class="modal ajuda" id="ajuda">
+  <div class="ficha-sec"><div class="row entre"><h2>Como as notas são feitas</h2><button class="btn" id="fecha-ajuda" aria-label="Fechar">×</button></div><div id="ajuda-texto"></div></div>
+</dialog>
+<div id="aviso" class="aviso" role="status" hidden></div>
+<script>const DADOS=/*__DADOS__*/null;</script>
+<script>
+/*__APP__*/
+</script>
+</body>
+</html>

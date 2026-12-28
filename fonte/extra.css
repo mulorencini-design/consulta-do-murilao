@@ -1,0 +1,190 @@
+
+/* ===== complementos ao docs/design.css para os fluxos do docs/ux.md ===== */
+[hidden]{display:none!important}
+html{scroll-behavior:auto;overflow-x:hidden}
+body.travado{overflow:hidden}
+main{max-width:1232px}
+button.mini,.vaga-quem,.tipo-barra{background:none;border:1px solid transparent;cursor:pointer;text-align:left}
+.marca i{flex:none}
+.aba .badge{padding:0 6px}
+.nav .btn.redondo{width:36px;height:36px;padding:0;border-radius:50%;flex:none;font-weight:800}
+.busca-caixa{position:relative;margin-left:auto;width:270px}
+.sug{position:absolute;right:0;top:calc(100% + 6px);width:max(100%,300px);max-height:70vh;overflow:auto;padding:4px;background:var(--sup);border:1px solid var(--ln-2);border-radius:var(--r-3);box-shadow:var(--sombra-g)}
+.sug p{padding:var(--s-3)}
+.campo{width:280px;max-width:100%}
+#escolher .tipo-filtros{display:grid;grid-template-columns:repeat(9,auto)}
+.filtros-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2)}
+.filtros-card.solto{margin-bottom:var(--s-3)}
+.marcar{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.marcar input{accent-color:var(--ac);width:16px;height:16px}
+.linha-res{margin-bottom:var(--s-2);min-height:28px}
+.mais-linha{display:flex;justify-content:center;margin-top:var(--s-3)}
+.seg button{min-height:36px}
+.btn.peq{min-height:36px}
+.tipo-filtro{min-width:36px;min-height:36px;align-items:center;justify-content:center}
+.pokes{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.pokes.compactos{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.poke-card{width:100%}
+.poke-card .marcas{gap:3px}
+.poke-card .cantos{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.poke-card .cantos .badge{padding:1px 6px}
+.poke-card .palco .sprite{width:96px;height:96px;margin:-12px}
+.sem-foto{display:grid!important;place-items:center;border-radius:50%;background:var(--c);color:#fff;font:800 13px var(--f-num);filter:none}
+.poke-card .palco .sem-foto{width:64px;height:64px;margin:0;font-size:20px}
+.sem-foto.s96,.sem-foto.s128{font-size:30px}
+.tier>.pokes{align-content:start}
+.tier-vazio{display:flex;align-items:center;padding:var(--s-4);color:var(--mut);min-height:96px}
+
+/* minis */
+.minis{display:flex;flex-direction:column;gap:2px}
+.mini{display:flex;align-items:center;gap:var(--s-2);width:100%;min-width:0;padding:3px 6px;border-radius:var(--r-2)}
+button.mini:hover,button.mini.sel{background:var(--sup-3);border-color:var(--ln-2)}
+.mini .quem{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.mini .quem b{font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+.mini .tipos{gap:3px}
+.mini .tipo-ico{width:15px;height:15px}
+.valor{margin-left:auto;text-align:right;font:850 16px var(--f-num)}
+.valor small{display:block;font:500 10px var(--f-mono);color:var(--mut)}
+
+/* ficha */
+.ficha-nota{display:flex;align-items:baseline;gap:6px}
+.ficha-nota b{font-size:34px;line-height:1}
+.ficha-lados{display:grid;grid-template-columns:1fr 1fr}
+.ficha-lados>.ficha-sec{border:0;min-width:0}
+.ficha-lados>.ficha-sec+.ficha-sec{border-left:1px solid var(--ln)}
+.ficha-aviso{padding:0 var(--s-5) var(--s-3);border-bottom:1px solid var(--ln);font-size:12px}
+.ficha-duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ficha-sec h3.sub{margin:var(--s-4) 0 var(--s-2)}
+summary.btn{list-style:none;margin-bottom:var(--s-2)}
+summary::-webkit-details-marker{display:none}
+.ajuda{width:min(640px,calc(100vw - 24px))}
+.ajuda p,.ajuda ul{margin:var(--s-3) 0 0}
+.ajuda ul{padding-left:20px}
+.ajuda h3{margin-top:var(--s-4)}
+
+/* meu time */
+.tabuleiro{grid-template-columns:repeat(5,minmax(0,1fr))}
+button.vaga{background:none;cursor:pointer}
+.vaga-quem{display:flex;flex-direction:column;align-items:center;max-width:100%;padding:0;text-align:center;overflow-wrap:anywhere;border-radius:var(--r-2)}
+.vaga .tirar{width:36px;height:36px;font-size:18px;z-index:1}
+.vaga-det{font-size:11px;color:var(--mut)}
+.row.centro{justify-content:center}
+.nota-time{display:flex;gap:var(--s-5);align-items:center}
+.time-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--s-4);align-items:start}
+.time-cols.so-escolha{grid-template-columns:minmax(0,1fr)}
+.escolha{position:relative;min-width:0;display:flex}
+.escolha .info{position:absolute;top:2px;right:2px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ln-2);background:var(--sup-2);cursor:pointer;font:italic 700 15px Georgia,serif}
+.escolha .info:hover{border-color:var(--ac);color:var(--ac-2)}
+.escolha .cantos{top:42px}
+.poke-card.no-time{background:var(--ac-bg);border-color:var(--ac)}
+.poke-card.no-time .meta{color:var(--ac-2);font-weight:700}
+.poke-card.esmaecido{opacity:.4}
+.equipe-linha{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--ln)}
+.equipe-linha .pos{width:112px;font:700 12px var(--f-mono);color:var(--mut)}
+.equipe-linha .btn{margin-left:auto}
+.troca{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--ln)}
+.troca .mini .tipos{display:none}
+.barra-time{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:6px;padding:6px 12px;background:var(--sup);border:1px solid var(--ln-2);border-radius:var(--r-4);box-shadow:var(--sombra-g)}
+.barra-time>button:not(.btn),.barra-time .oco{display:grid;place-items:center;width:52px;height:52px;padding:0;border:1px solid var(--ln);border-radius:var(--r-2);background:var(--sup-2);cursor:pointer}
+.barra-time .oco{border-style:dashed;color:var(--mut);cursor:default}
+.barra-time .btn{white-space:nowrap}
+.aviso{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:var(--s-3);width:max-content;max-width:calc(100vw - 24px);padding:10px 16px;background:var(--sup-3);border:1px solid var(--ac);border-radius:var(--r-3);box-shadow:var(--sombra-g);font-weight:650}
+
+/* meta e passivas */
+.meta-cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--s-4);align-items:start}
+.tipo-barra{display:grid;grid-template-columns:20px 72px 1fr 32px;gap:var(--s-2);align-items:center;width:100%;min-height:36px;padding:2px 6px;border-radius:var(--r-2)}
+.tipo-barra:hover{background:var(--sup-2);border-color:var(--ln-2)}
+.tipo-barra .barra{--cor:var(--c)}
+.tipo-barra b{text-align:right;font-family:var(--f-num)}
+.passiva-topo{margin-bottom:var(--s-2)}
+.grid .card>p{margin-bottom:var(--s-3)}
+.grid{align-items:start}
+.rodape{text-align:center}
+
+@media(max-width:1040px){
+  .busca-caixa{width:auto;flex:1;min-width:0}
+  .time-cols,.meta-cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:820px){
+  .tipo-filtros{display:grid;grid-template-columns:repeat(9,auto)}
+  .vaga .sprite.s96{width:64px;height:64px}
+  .vaga{min-height:160px;padding:var(--s-3) var(--s-1)}
+  .vaga b{font-size:12px}
+  .vaga .vaga-det{display:none}
+  .vaga .tirar{width:28px;height:28px;top:3px;right:3px}
+}
+@media(max-width:700px){
+  .tabuleiro{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px}
+  .ficha-lados{grid-template-columns:1fr 1fr}
+  .ficha-duo{grid-template-columns:1fr}
+  .nota-time{gap:var(--s-3)}
+  .troca{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+}
+@media(max-width:560px){
+  .ficha-lados{grid-template-columns:1fr}
+  .ficha-lados>.ficha-sec+.ficha-sec{border-left:0}
+  .marca div{display:none}
+  .barra-time{gap:3px;padding:4px 6px}
+  .barra-time>button:not(.btn),.barra-time .oco{width:40px;height:40px}
+  .barra-time .btn{display:none}
+  .nota-time{flex-direction:column;text-align:center}
+}
+
+/* ajustes do teste de interface */
+/* as fotos têm muita borda transparente: a caixa cresce e a margem compensa */
+.sprite.s32{width:44px;height:44px;margin:-4px}
+.equipe>button .sprite.s32{width:56px;height:56px;margin:-6px}
+.sem-foto.s32,.equipe>button .sem-foto.s32{width:32px;height:32px;margin:0}
+.escolha .poke-card{padding-top:30px}
+.escolha .poke-card .marcas,.escolha .poke-card .cantos{top:6px}
+.escolha .poke-card .cantos{top:44px}
+body:has(#barra:not([hidden])) main{padding-bottom:96px}
+
+@media(max-width:560px){
+  /* as 5 abas cabem na tela, ícone em cima do nome */
+  .nav .abas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+  .aba{position:relative;flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:11px}
+  .aba .badge{position:absolute;top:0;right:2px;padding:0 4px;font-size:9px}
+  .pokes,.pokes.compactos{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+  .tier .pokes{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .ficha-topo{gap:var(--s-2) var(--s-3)}
+  .ficha-topo .sprite.s128{width:104px;height:104px}
+  .ficha-topo h2{font-size:21px;padding-right:36px}
+}
+@media(max-width:700px){
+  /* fechar fica sempre à mão na ficha rolada */
+  .ficha-acoes [data-fechar]{position:fixed;top:26px;right:22px;z-index:5;min-width:36px;min-height:36px}
+}
+@media(max-width:560px){
+  .tabuleiro{gap:3px;padding:4px}
+  .vaga{padding-left:1px;padding-right:1px}
+  .vaga b{font-size:10px;letter-spacing:-.02em}
+  .vaga .row{gap:2px}
+  .ficha-sec{padding-left:var(--s-3);padding-right:var(--s-3)}
+  .ficha-sec .tabela{font-size:12px}
+  .ficha-sec .tabela th,.ficha-sec .tabela td{padding-left:3px;padding-right:3px;letter-spacing:0}
+}
+
+/* shiny */
+.palco,.equipe button{position:relative}
+.brilho{position:absolute;right:-2px;bottom:-2px;font-size:13px;line-height:1;pointer-events:none;filter:drop-shadow(0 0 3px #ffd54a)}
+.equipe .brilho{font-size:9px;right:1px;bottom:1px}
+.shiny-troca.on{background:var(--ac-bg);color:var(--ac-2)}
+.ficha-topo .seg{align-self:flex-start}
+
+/* sorteio e sugestões */
+.sorteio{display:flex;flex-direction:column;gap:12px}
+.sorteio p{margin:0}
+.sugestao{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.opcao{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:1px solid var(--ln);border-radius:12px;padding:8px}
+.opcao .mini{width:100%}
+
+/* versão do Pokémon */
+.versao,.sem-shiny{display:inline-block;font-size:11px;line-height:1.5;padding:0 6px;border-radius:99px;border:1px solid currentColor;opacity:.75;white-space:nowrap}
+.versao.sh{color:#f2c94c;opacity:1}
+
+.var{font-size:12px;font-weight:700;color:var(--mut,#8a8f98)}
+.var.sobe{color:#2fbf71}.var.cai{color:#ef5b5b}
+.alto{display:grid;gap:4px}
+.alto-linha{display:grid;grid-template-columns:28px 32px 1fr 56px 76px 56px;gap:8px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid rgba(127,127,127,.2);padding:4px 0;color:inherit;font:inherit;cursor:pointer}

@@ -1,0 +1,868 @@
+'use strict';
+const TIPOS = ['NORMAL','FIRE','WATER','GRASS','ELECTRIC','ICE','FIGHTING','POISON','GROUND','FLYING','PSYCHIC','BUG','ROCK','GHOST','DRAGON','DARK','STEEL','FAIRY'];
+const PT = ['Normal','Fogo','Água','Planta','Elétrico','Gelo','Lutador','Veneno','Terra','Voador','Psíquico','Inseto','Pedra','Fantasma','Dragão','Sombrio','Aço','Fada'];
+const COR = ['#8a8a63','#e4722b','#4a7de0','#5ca53a','#c9a200','#46a9b4','#b03028','#8e3b92','#b58a3c','#7d72d6','#e0487a','#8c9a1c','#9c862f','#62508a','#6231e0','#5f4b3d','#8585a3','#d5688d'];
+// Tabela da Wiki do jogo: por tipo do golpe, [bate dobrado] [bate metade] [não pega]
+const TABELA = {
+  NORMAL:[[],['ROCK','STEEL'],['GHOST']],
+  FIRE:[['GRASS','ICE','BUG','STEEL'],['FIRE','WATER','ROCK','DRAGON'],[]],
+  WATER:[['FIRE','GROUND','ROCK'],['WATER','GRASS','DRAGON'],[]],
+  GRASS:[['WATER','GROUND','ROCK'],['FIRE','GRASS','POISON','FLYING','BUG','DRAGON','STEEL'],[]],
+  ELECTRIC:[['WATER','FLYING'],['ELECTRIC','GRASS','DRAGON'],['GROUND']],
+  ICE:[['GRASS','GROUND','FLYING','DRAGON'],['FIRE','WATER','ICE','STEEL'],[]],
+  FIGHTING:[['NORMAL','ICE','ROCK','DARK','STEEL'],['POISON','FLYING','PSYCHIC','BUG','FAIRY'],['GHOST']],
+  POISON:[['GRASS','FAIRY'],['POISON','GROUND','ROCK','GHOST'],['STEEL']],
+  GROUND:[['FIRE','ELECTRIC','POISON','ROCK','STEEL'],['GRASS','BUG'],['FLYING']],
+  FLYING:[['GRASS','FIGHTING','BUG'],['ELECTRIC','ROCK','STEEL'],[]],
+  PSYCHIC:[['FIGHTING','POISON'],['PSYCHIC','STEEL'],['DARK']],
+  BUG:[['GRASS','PSYCHIC','DARK'],['FIRE','FIGHTING','POISON','FLYING','GHOST','STEEL','FAIRY'],[]],
+  ROCK:[['FIRE','ICE','FLYING','BUG'],['FIGHTING','GROUND','STEEL'],[]],
+  GHOST:[['PSYCHIC','GHOST'],['DARK'],['NORMAL']],
+  DRAGON:[['DRAGON'],['STEEL'],['FAIRY']],
+  DARK:[['PSYCHIC','GHOST'],['FIGHTING','DARK','FAIRY'],[]],
+  STEEL:[['ICE','ROCK','FAIRY'],['FIRE','WATER','ELECTRIC','STEEL'],[]],
+  FAIRY:[['FIGHTING','DRAGON','DARK'],['FIRE','POISON','STEEL'],[]],
+};
+// Amplificação do jogo: ×4→×5,5 · ×2→×2,5 · ×0,5→×0,33 · ×0,25→×0,17
+const AMP = {4:5.5, 2:2.5, 1:1, 0.5:1/3, 0.25:1/6, 0:0};
+function mult(tg, def) {
+  let m = 1;
+  for (const d of def) m *= TABELA[tg][2].includes(d) ? 0 : TABELA[tg][0].includes(d) ? 2 : TABELA[tg][1].includes(d) ? 0.5 : 1;
+  return AMP[m];
+}
+const fmt = x => x === 0 ? '×0' : '×' + (Math.round(x * 100) / 100).toString().replace('.', ',');
+
+const E = DADOS.especies;
+const POR = new Map(E.map(p => [p.n, p]));
+const TIMES = DADOS.times.map(t => t.t.map(n => POR.get(n)));
+const USO = new Map();
+TIMES.flat().forEach(p => USO.set(p, (USO.get(p) || 0) + 1));
+const META = [...USO.keys()];
+const SLOTS = TIMES.length * 5;
+// uso nas equipes do topo, por versão ("nome|1" = Shiny), agora e na coleta anterior
+const HIST = DADOS.historico, AGORA = HIST[HIST.length - 1], ANTES = HIST[HIST.length - 2];
+const br = d => d.split('-').reverse().slice(0, 2).join('/');
+const num = x => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+// seta com quantos pontos percentuais subiu ou caiu
+function seta(agora, antes) {
+  const d = Math.round((agora - antes) * 10) / 10;
+  if (!antes && agora) return '<span class="var sobe">novo</span>';
+  if (Math.abs(d) < (agora >= 10 ? 1 : 0.2)) return '<span class="var">=</span>';
+  return `<span class="var ${d > 0 ? 'sobe' : 'cai'}">${d > 0 ? '▲' : '▼'} ${num(Math.abs(d))}</span>`;
+}
+const ALTO = new Map(DADOS.meta.alto.linhas.map(([n, pres, win]) => [n, { pres, win }]));
+const ALTO_ANTES = new Map(DADOS.meta.alto_antes.linhas.map(([n, pres]) => [n, pres]));
+// lendário, mítico e a mega deles têm três golpes de 600 (regra da Wiki)
+const ehLendario = p => p.c === 'arena_mistica' || p.c === 'boss' || p.m.filter(g => g[1] === 600).length >= 3;
+const bst = p => p.s.reduce((a, b) => a + b, 0);
+
+// ---------- contas de combate (estimativa) ----------
+const JANELA = 30, ACOES = 15; // segundos considerados e ataques possíveis neles (um a cada 2 s)
+// nível 100, IV igual para todos; HP ×1,5 no tabuleiro
+const hp = p => (2 * p.s[0] + 126) * 1.5 + 165;
+const st = b => 2 * b + 21;
+const cacheDano = new Map();
+// fração do HP do alvo que o atacante tira em 30 s
+function dano(a, d) {
+  const chave = a.n + '|' + d.n;
+  let v = cacheDano.get(chave);
+  if (v !== undefined) return v;
+  const um = (poder, cat, tipo) => {
+    const atk = st(cat === 'F' ? a.s[1] : a.s[3]), def = st(cat === 'F' ? d.s[2] : d.s[4]);
+    return ((42 * poder * atk / def) / 50 + 2) * (a.t.includes(tipo) ? 1.5 : 1) * mult(tipo, d.t) * 0.925;
+  };
+  const usos = [];
+  for (const g of a.m) {
+    const dn = um(g[1], g[3], g[4]);
+    if (dn > 0) for (let k = 0; k <= Math.floor(JANELA / (g[2] || 10)); k++) usos.push(dn);
+  }
+  const basico = Math.max(...a.t.map(t => um(30, 'F', t)));
+  usos.sort((x, y) => y - x);
+  let total = 0;
+  for (let i = 0; i < ACOES; i++) total += Math.max(usos[i] || 0, basico);
+  v = total / hp(d);
+  cacheDano.set(chave, v);
+  return v;
+}
+// vantagem no 1 contra 1: 0 a 100 (50 = empate)
+// Shiny = todos os status ×3. O meta é quase todo shiny, então ele é a base (×1).
+// Um não-shiny contra shiny bate 1/3 (ataque ÷3) e apanha 9× (defesa ÷3 e HP ÷3).
+const COMUM_BATE = 1 / 3, COMUM_AGUENTA = 1 / 9;
+function duelo(a, b, comum = false) {
+  const x = dano(a, b) * (a.a > 1 && b.a === 1 ? 1.08 : 1) * (comum ? COMUM_BATE : 1), y = dano(b, a) * (b.a > 1 && a.a === 1 ? 1.08 : 1) / (comum ? COMUM_AGUENTA : 1);
+  return x + y === 0 ? 50 : 100 * x / (x + y);
+}
+
+// ---------- equipe contra equipe (desgaste, com as passivas aproximadas) ----------
+function preparar(time, comuns) {
+  const dragoes = time.filter(p => p.t.includes('DRAGON')).length;
+  const insetos = time.filter(p => p.t.includes('BUG')).length;
+  const chuva = time.some(p => p.p === 'Rain Dance');
+  const protege = time.some(p => p.p === 'Intimidate') && dragoes === 1 ? 0.9 : 1;
+  return time.map(p => {
+    let forca = 1, aguenta = 1 / protege;
+    if (chuva && bst(p) <= 500 && !p.n.startsWith('Mega ')) forca *= 1.27; // +20% dano e recarga 10% menor
+    if (p.p === 'Swarm') forca *= 1 + Math.min(0.5, 0.35 + 0.05 * (insetos - 1));
+    if (p.p === 'Iron Defense') aguenta *= 1.35;
+    if (comuns && comuns.has(p)) { forca *= COMUM_BATE; aguenta *= COMUM_AGUENTA; }
+    return { p, forca, aguenta, vida: 1 };
+  });
+}
+// dano extra, em fração do HP do alvo a cada 30 s
+const EXTRA = { 'Burn': 0.3, 'Poison': 0.27, 'Leech Seed': 0.22, 'Whirlwind': 0.2, 'Assurance': 0.4, 'Charm': 0.15 };
+// quanto o alvo deixa de atacar ou apanha a mais
+const CONTROLE = { 'Freeze': 0.12, 'Paralyze': 0.15, 'Fear': 0.12, 'Confusion': 0.1, 'Dig': 0.08 };
+function batalha(ta, tb, ca, cb) {
+  const A = preparar(ta, ca), B = preparar(tb, cb);
+  // a ordem das vagas não pode mudar o resultado: ordem fixa e dano repartido entre os vivos
+  // (corpo a corpo, que está na frente, recebe o dobro da atenção do atirador)
+  for (const lado of [A, B]) lado.sort((x, y) => x.p.a - y.p.a || x.p.n.localeCompare(y.p.n));
+  const semMega = u => bst(u.p) <= 500 && !u.p.n.startsWith('Mega ');
+  for (let t = 0; t < 180; t += 2) {
+    const golpes = [];
+    const age = (meus, deles) => {
+      const vivos = deles.filter(u => u.vida > 0);
+      if (!vivos.length) return;
+      const peso = u => (u.p.a === 1 ? 2 : 1);
+      const total = vivos.reduce((s, u) => s + peso(u), 0);
+      meus.forEach(u => {
+        if (u.vida <= 0 || (u.p.a === 1 && t < 2)) return;
+        for (const alvo of vivos) {
+          const parte = peso(alvo) / total;
+          let d = dano(u.p, alvo.p) * u.forca / alvo.aguenta;
+          d += (EXTRA[u.p.p] || 0);
+          d *= 1 + (CONTROLE[u.p.p] || 0);
+          if (u.p.p === 'Rock Smash') d *= 1.2;
+          golpes.push([alvo, parte * d * 2 / JANELA]);
+          if (alvo.p.p === 'Rocky Helmet') golpes.push([u, parte * 0.2 * dano(u.p, alvo.p) * 2 / JANELA]);
+        }
+        // Recover: uma vez por luta, quando um aliado sem mega (total até 500) chega a 50%
+        if (u.p.p === 'Recover' && !u.curou) {
+          const f = meus.filter(x => x.vida > 0 && semMega(x)).sort((x, y) => x.vida - y.vida)[0];
+          if (f && f.vida <= 0.5) { golpes.push([f, -0.2]); u.curou = true; }
+        }
+      });
+    };
+    age(A, B); age(B, A);
+    for (const [u, d] of golpes) u.vida = Math.min(1, u.vida - d);
+    if (!A.some(u => u.vida > 0) || !B.some(u => u.vida > 0)) break;
+  }
+  const soma = l => l.reduce((s, u) => s + Math.max(0, u.vida), 0) / l.length;
+  return { eu: soma(A), ele: soma(B) };
+}
+// quem não é shiny em cada equipe do top 100
+const COMUNS_META = DADOS.times.map((d, i) => new Set(TIMES[i].filter((p, k) => !d.x[k][1])));
+function avaliar(time, comuns, igual = false) {
+  const r = TIMES.map((t, i) => {
+    const b = batalha(time, t, igual ? null : comuns, igual ? null : COMUNS_META[i]);
+    return { i, saldo: b.eu - b.ele };
+  });
+  // vitória apertada conta menos que vitória folgada: a conta não é precisa a ponto de cravar quem leva
+  const v = r.reduce((s, x) => s + 1 / (1 + Math.exp(-x.saldo / 0.2)), 0);
+  return { vit: v / TIMES.length * 100, r };
+}
+// régua: como cada equipe do top 100 se sai contra as outras
+let _ref;
+let _refIgual;
+const referencia = (igual = false) => igual
+  ? _refIgual || (_refIgual = TIMES.map(t => avaliar(t, null, true).vit).sort((a, b) => a - b))
+  : _ref || (_ref = TIMES.map((t, i) => avaliar(t, COMUNS_META[i]).vit).sort((a, b) => a - b));
+
+// ---------- nota por pokemon contra o meta ----------
+const cacheNota = new Map();
+function notaMeta(p) {
+  let v = cacheNota.get(p);
+  if (v === undefined) {
+    let s = 0;
+    for (const m of META) s += duelo(p, m) * USO.get(m);
+    cacheNota.set(p, v = s / SLOTS);
+  }
+  return v;
+}
+
+// cada Pokémon tem versão Shiny e normal (ou só normal): a nota contra o meta real é de cada versão
+const cacheNormal = new Map();
+function notaNormal(p) {
+  let v = cacheNormal.get(p);
+  if (v === undefined) {
+    let s = 0;
+    for (const m of META) s += duelo(p, m, true) * USO.get(m);
+    cacheNormal.set(p, v = s / SLOTS);
+  }
+  return v;
+}
+const notaV = (p, shiny) => shiny ? notaMeta(p) : notaNormal(p);
+
+// ---------- interface ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const VAGAS = [0, 1, 2, 3, 4];
+const rotulo = i => { const t = DADOS.times[i]; return t.s ? `${t.s}º da semana` : `${t.m}º do mês`; };
+const eqs = n => n + (n === 1 ? ' equipe' : ' equipes');
+// em quantas das equipes cada um aparece (USO conta vagas)
+const EQUIPES = new Map();
+TIMES.forEach(t => new Set(t).forEach(p => EQUIPES.set(p, (EQUIPES.get(p) || 0) + 1)));
+const emTimes = p => EQUIPES.get(p) || 0;
+const porUso = (a, b) => emTimes(b) - emTimes(a) || notaDe(b) - notaDe(a);
+// sem versão informada, vale a melhor que existe no jogo
+const notaDe = (p, shiny = !!p.sh) => p.m.length ? notaV(p, shiny) : -1;
+const notaTxt = (p, shiny = !!p.sh) => p.m.length ? notaV(p, shiny).toFixed(0) : '—';
+const SEM_SHINY = '<span class="sem-shiny">sem Shiny</span>';
+
+// ---------- peças ----------
+const slug = t => t.toLowerCase();
+const nomeTipo = t => PT[TIPOS.indexOf(t)];
+const urlTipo = t => `assets/tipos/${slug(t)}.svg`;
+const ico = (t, cls = '') => `<span class="tipo-ico t-${slug(t)} ${cls}" title="${nomeTipo(t)}"><img src="${urlTipo(t)}" alt="${nomeTipo(t)}" loading="lazy"></span>`;
+const chip = t => `<span class="tipo t-${slug(t)}"><span class="tipo-ico"><img src="${urlTipo(t)}" alt=""></span>${nomeTipo(t)}</span>`;
+const icos = p => p.t.map(t => ico(t)).join('');
+const iniciais = n => n.split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+const semFoto = (p, cls) => `<span class="sprite sem-foto t-${slug(p.t[0])} ${cls}" aria-hidden="true">${iniciais(p.n)}</span>`;
+const spr = (p, cls = '', shiny = false) => p.i
+  ? `<img class="sprite ${cls}" src="${esc(shiny ? p.i.replace('/pokemon/', '/pokemon/shiny/') : p.i)}" alt="" loading="lazy" decoding="async" data-foto="${esc(p.n)}">`
+  : semFoto(p, cls);
+// foto que não carrega vira círculo com as iniciais (o evento error não borbulha: captura)
+document.addEventListener('error', e => {
+  const el = e.target;
+  if (el.tagName !== 'IMG' || !el.dataset.foto) return;
+  const cls = [...el.classList].filter(c => c !== 'sprite').join(' ');
+  el.outerHTML = semFoto(POR.get(el.dataset.foto), cls);
+}, true);
+// variante que usa a foto da forma base ganha selo
+const FOTOS = new Map();
+E.forEach(p => { if (p.i) FOTOS.set(p.i, (FOTOS.get(p.i) || 0) + 1); });
+const BASE = new Map();
+E.forEach(p => { const b = BASE.get(p.i); if (!b || p.n.length < b.n.length) BASE.set(p.i, p); });
+const selo = p => FOTOS.get(p.i) > 1 && BASE.get(p.i) !== p
+  ? `<span class="badge" title="Foto da forma base">${p.n.startsWith('Mega ') ? 'M' : p.n.startsWith('Brave ') ? 'B' : 'V'}</span>` : '';
+
+const mini = (p, extra = '', shiny = !!p.sh) => `<button class="mini" data-p="${esc(p.n)}" data-s="${shiny ? 1 : 0}">${spr(p, 's32', shiny)}<span class="quem"><b>${shiny ? '✨ ' : ''}${esc(p.n)}</b><span class="tipos">${icos(p)}</span></span>${extra}</button>`;
+const alcance = p => p.a === 1 ? 'Corpo a corpo' : `Atirador (${p.a} casas)`;
+const BRILHO = '<span class="brilho" title="Shiny" aria-label="Shiny">✨</span>';
+function card(p, { acao = 'p', extra = '', cls = '', shiny = !!p.sh, nota = notaTxt(p, shiny) } = {}) {
+  const linha = emTimes(p) ? `em ${emTimes(p)} ${emTimes(p) === 1 ? 'time' : 'times'}` : p.a > 1 ? `Atirador ${p.a}` : '';
+  return `<button class="poke-card t-${slug(p.t[0])} ${cls}" data-${acao}="${esc(p.n)}" data-s="${shiny ? 1 : 0}" title="${esc(p.n)}${shiny ? ' ✨ Shiny' : ''}">
+    <span class="marcas">${icos(p)}</span><span class="cantos">${p.p ? `<span class="badge ac" title="Passiva: ${esc(p.p)}">P</span>` : ''}${selo(p)}</span>
+    <span class="palco">${spr(p, '', shiny)}${shiny ? BRILHO : ''}</span><span class="nome">${esc(p.n)}</span>${shiny ? '<span class="versao sh">✨ Shiny</span>' : p.sh ? '<span class="versao">Normal</span>' : SEM_SHINY}<span class="nota" title="Nota estimada">${nota}</span><span class="meta">${extra || linha || '&nbsp;'}</span></button>`;
+}
+const vazio = (texto, acao = '') => `<div class="vazio">${texto}${acao ? `<div>${acao}</div>` : ''}</div>`;
+
+// ---------- estado ----------
+let time = [];
+try { time = JSON.parse(localStorage.getItem('time') || '[]').map(n => n && POR.get(n)); } catch (e) {}
+const novoFiltro = () => ({ tipos: [], papel: '', q: '' });
+const F = {
+  gal: { ...novoFiltro(), passiva: false, mega: false, lend: false, versao: 'juntos', ordem: 'nota', n: 60 },
+  tier: { tipos: [], lend: false, papel: '', versao: 'real', abertos: {} },
+  time: { ...novoFiltro(), n: 40 },
+  meta: { todos: false, n: 20 },
+  passivas: { quem: '', abertas: {} },
+  // sorteio: os mesmos filtros valem para as sugestões de troca
+  sort: { tipos: [], mega: '', shiny: 'sim', nivel: 'forte', passiva: false, lend: false },
+  regua: 'meta',
+};
+// pokemon do seu time marcados como NÃO shiny
+let comum = new Set();
+try { comum = new Set(JSON.parse(localStorage.getItem('comuns') || '[]').map(n => POR.get(n)).filter(Boolean)); } catch (e) {}
+const salvar = () => {
+  time.forEach(p => { if (p && !p.sh) comum.add(p); });
+  comum.forEach(p => { if (!time.includes(p)) comum.delete(p); });
+  try {
+    localStorage.setItem('time', JSON.stringify(VAGAS.map(i => time[i] ? time[i].n : null)));
+    localStorage.setItem('comuns', JSON.stringify([...comum].map(p => p.n)));
+  } catch (e) {}
+};
+const cheios = () => time.filter(Boolean);
+time.forEach(p => { if (p && !p.sh) comum.add(p); });
+function por(p) {
+  const i = VAGAS.find(k => !time[k]);
+  if (i === undefined) return false;
+  time[i] = p; salvar(); return true;
+}
+
+// ---------- filtros em comum ----------
+function passa(p, f) {
+  return f.tipos.every(t => p.t.includes(t))
+    && (!f.papel || (p.a === 1) === (f.papel === 'frente'))
+    && (!f.q || semAcento(p.n).includes(semAcento(f.q)) || String(p.d) === f.q.replace('#', ''));
+}
+const filtroTipos = tela => `<div class="tipo-filtros" role="group" aria-label="Filtrar por tipo (até 2)">${TIPOS.map(t =>
+  `<button class="tipo-filtro t-${slug(t)} ${F[tela].tipos.includes(t) ? 'on' : ''}" data-tipo="${t}" data-tela="${tela}" aria-pressed="${F[tela].tipos.includes(t)}" aria-label="${nomeTipo(t)}" title="${nomeTipo(t)}">${ico(t, 'g')}</button>`).join('')}</div>`;
+const seg = (nome, atual, ops) => `<div class="seg">${ops.map(([v, r]) => `<button class="${v === atual ? 'on' : ''}" data-seg="${nome}" data-v="${v}" aria-pressed="${v === atual}">${r}</button>`).join('')}</div>`;
+const marca = (nome, ligado, r) => `<label class="marcar"><input type="checkbox" data-marca="${nome}" ${ligado ? 'checked' : ''}> ${r}</label>`;
+const PAPEIS = [['', 'Todos'], ['frente', 'Linha de frente'], ['atirador', 'Atirador']];
+const temFiltro = f => f.tipos.length || f.papel || f.q || f.passiva || f.mega;
+const limparBtn = tela => `<button class="btn peq" data-limpa="${tela}">Limpar filtros</button>`;
+
+// ---------- Pokémon ----------
+const ORDEM = {
+  nota: (a, b) => notaDe(b) - notaDe(a),
+  nome: (a, b) => a.n.localeCompare(b.n),
+  numero: (a, b) => a.d - b.d || a.n.localeCompare(b.n),
+  uso: porUso,
+};
+function galResultado() {
+  const f = F.gal;
+  const lista = E.filter(p => passa(p, f) && (!f.passiva || p.p) && (!f.mega || p.n.startsWith('Mega '))
+    && (f.lend || f.q || !ehLendario(p)) && (f.versao !== 'shiny' || p.sh))
+    .sort(f.versao === 'normal' && f.ordem === 'nota' ? (a, b) => (b.m.length ? notaMeta(b) : -1) - (a.m.length ? notaMeta(a) : -1) : ORDEM[f.ordem]);
+  const cartoes = p => f.versao === 'normal' ? card(p, { shiny: false, nota: p.m.length ? notaMeta(p).toFixed(0) : '—' })
+    : f.versao === 'shiny' || !p.sh ? card(p) : card(p, { shiny: true }) + card(p, { shiny: false });
+  return `<div class="row entre linha-res"><span class="mut">${lista.length} Pokémon · ${f.versao === 'normal' ? 'nota em pé de igualdade, todos sem shiny' : 'nota estimada contra o meta real, que é quase todo shiny'} (50 = empate)</span>${temFiltro(f) ? limparBtn('gal') : ''}</div>
+    ${lista.length ? `<div class="pokes">${lista.slice(0, f.n).map(cartoes).join('')}</div>` : vazio('Nenhum Pokémon com esses filtros.', limparBtn('gal'))}
+    ${lista.length > f.n ? `<div class="mais-linha"><button class="btn" data-mais="gal">Mostrar mais (${lista.length - f.n})</button></div>` : ''}`;
+}
+function abaPokemon() {
+  const f = F.gal;
+  return `<div class="card filtros-card">
+    <div class="row"><input id="galq" class="input campo" placeholder="Nome ou número" aria-label="Nome ou número" value="${esc(f.q)}" autocomplete="off">
+      <label class="row mut">Ordenar <select id="ordem" class="select">${[['nota', 'Nota'], ['nome', 'Nome'], ['numero', 'Número'], ['uso', 'Mais usado']].map(([v, r]) => `<option value="${v}" ${f.ordem === v ? 'selected' : ''}>${r}</option>`).join('')}</select></label></div>
+    ${seg('gal.versao', f.versao, [['juntos', 'Shiny e normal'], ['shiny', '✨ Só Shiny'], ['normal', 'Sem shiny']])}
+    ${filtroTipos('gal')}
+    <div class="row">${seg('gal.papel', f.papel, PAPEIS)}${marca('gal.passiva', f.passiva, 'Com passiva')}${marca('gal.mega', f.mega, 'Mega')}${marca('gal.lend', f.lend, 'Incluir lendários e bosses')}</div>
+  </div><div id="res">${galResultado()}</div>`;
+}
+
+// ---------- tier list ----------
+const FAIXAS = [['S', 0.03], ['A', 0.10], ['B', 0.22], ['C', 0.40]];
+const _cortes = {};
+// cortes por papel e por versão, sem lendários. 'shiny': só quem tem Shiny; 'normal': todos sem shiny
+function cortes(frente, versao) {
+  const k = versao + frente;
+  if (!_cortes[k]) {
+    const todos = E.filter(p => !ehLendario(p) && p.m.length && (p.a === 1) === frente && (versao === 'normal' || p.sh)).map(notaMeta).sort((a, b) => b - a);
+    _cortes[k] = FAIXAS.map(([n, f]) => [n, todos[Math.floor(todos.length * f)] ?? 0]);
+  }
+  return _cortes[k];
+}
+const faixaDe = (p, versao) => p.m.length ? (cortes(p.a === 1, versao).find(([, min]) => notaMeta(p) >= min) || [''])[0] : '';
+const letra = l => l ? `<span class="letra ${slug(l)}" title="Faixa ${l} da tier list">${l}</span>` : '';
+// faixas do meta real: em quantas equipes do topo o Pokémon aparece (%)
+const FAIXAS_REAIS = [['S', 25], ['A', 12], ['B', 6], ['C', 2], ['D', 0]];
+function tierReal(f) {
+  const lista = Object.entries(AGORA.uso).map(([k, v]) => {
+    const [n, sh] = k.split('|');
+    return { p: POR.get(n), shiny: sh === '1', v, antes: ANTES ? ANTES.uso[k] || 0 : null };
+  }).filter(x => x.p && (!f.papel || (x.p.a === 1) === (f.papel === 'frente')) && f.tipos.every(t => x.p.t.includes(t)))
+    .sort((a, b) => b.v - a.v);
+  let ant = Infinity;
+  const html = FAIXAS_REAIS.map(([nome, min]) => {
+    const dentro = lista.filter(x => x.v >= min && x.v < ant);
+    ant = min;
+    const aberta = nome === 'S' || nome === 'A' || nome === 'B' || f.abertos[nome];
+    const corpo = !dentro.length ? `<div class="tier-vazio">Ninguém na faixa ${nome}.</div>`
+      : !aberta ? `<div class="tier-vazio"><button class="btn" data-abre="${nome}">Mostrar faixa ${nome} (${dentro.length})</button></div>`
+      : `<div class="pokes">${dentro.map(x => card(x.p, { shiny: x.shiny, nota: num(x.v) + '%', extra: x.antes === null ? '' : seta(x.v, x.antes) })).join('').replace(/title="Nota estimada"/g, 'title="% das equipes do topo"')}</div>`;
+    return `<div class="tier ${slug(nome)}"><div class="tier-rot"><b>${nome}</b><span>${dentro.length} Pokémon</span></div>${corpo}</div>`;
+  }).join('');
+  return `<div class="card filtros-card">
+    ${seg('tier.versao', f.versao, VERSOES_TIER)}
+    ${seg('tier.papel', f.papel, PAPEIS)}
+    ${filtroTipos('tier')}
+    ${f.tipos.length ? `<div class="row">${limparBtn('tier')}</div>` : ''}
+    <p class="mut">O que o topo está usando de verdade: o número é em quantas das ${AGORA.times} equipes (top 100 da semana e do mês) o Pokémon aparece em ${br(AGORA.data)}.${ANTES ? ` A seta compara com ${br(ANTES.data)}, em pontos.` : ''} S = 25% ou mais, A = 12%, B = 6%, C = 2%.</p></div>
+    <div class="tiers">${html}</div>`;
+}
+const VERSOES_TIER = [['real', '🔥 Meta agora'], ['shiny', '✨ Estimativa Shiny'], ['normal', 'Estimativa sem shiny']];
+function abaTiers() {
+  if (F.tier.versao === 'real') return tierReal(F.tier);
+  const f = F.tier, frente = f.papel !== 'atirador';
+  const shiny = f.versao === 'shiny';
+  const ord = E.filter(p => (f.lend || !ehLendario(p)) && p.m.length && (p.a === 1) === frente && (!shiny || p.sh) && f.tipos.every(t => p.t.includes(t)))
+    .sort((a, b) => notaMeta(b) - notaMeta(a));
+  let ant = Infinity, total = 0;
+  const faixas = cortes(frente, f.versao).map(([nome, min]) => {
+    const dentro = ord.filter(p => notaMeta(p) >= min && notaMeta(p) < ant);
+    ant = min; total += dentro.length;
+    return [nome, dentro];
+  });
+  const html = faixas.map(([nome, dentro]) => {
+    const aberta = nome === 'S' || nome === 'A' || f.abertos[nome];
+    const rot = `<div class="tier-rot"><b>${nome}</b><span>${dentro.length} Pokémon</span></div>`;
+    let corpo;
+    if (!dentro.length) corpo = `<div class="tier-vazio">Ninguém ${f.tipos.length ? 'deste tipo ' : ''}na faixa ${nome}.</div>`;
+    else if (!aberta) corpo = `<div class="tier-vazio"><button class="btn" data-abre="${nome}">Mostrar faixa ${nome} (${dentro.length})</button></div>`;
+    else corpo = `<div class="pokes">${dentro.slice(0, 80).map(p => card(p, { shiny, nota: notaMeta(p).toFixed(0) })).join('')}${dentro.length > 80 ? `<span class="mut">+${dentro.length - 80} (use o filtro de tipo)</span>` : ''}</div>`;
+    return `<div class="tier ${slug(nome)}">${rot}${corpo}</div>`;
+  }).join('');
+  return `<div class="card filtros-card">
+    ${seg('tier.versao', f.versao, VERSOES_TIER)}
+    ${seg('tier.papel', frente ? 'frente' : 'atirador', [['frente', 'Linha de frente<small>corpo a corpo</small>'], ['atirador', 'Atirador<small>bate de longe</small>']])}
+    ${filtroTipos('tier')}
+    <div class="row">${marca('tier.lend', f.lend, 'Incluir lendários e bosses')}${f.tipos.length ? limparBtn('tier') : ''}</div>
+    <p class="mut">${shiny ? 'Só quem tem Shiny no jogo, na versão Shiny, contra o meta.' : 'Todos sem shiny, comparados entre si. Serve para montar composição sem shiny: não quer dizer que aguenta o meta shiny.'} 50 = empate. É uma estimativa, veja o "?" no topo.</p></div>
+    <div class="tiers">${html}</div>
+    ${total ? '' : vazio('Só há Pokémon abaixo da faixa C.', '<button class="btn" data-vergaleria="">Ver na galeria</button>')}`;
+}
+
+// ---------- meu time ----------
+function vaga(i) {
+  const p = time[i];
+  if (!p) return `<button class="vaga" data-escolher="1" aria-label="Vaga ${i + 1} vazia"><span class="num-vaga">${i + 1}</span><span class="mais">+</span></button>`;
+  return `<div class="vaga cheia t-${slug(p.t[0])}"><span class="num-vaga">${i + 1}</span><button class="tirar" data-tira="${i}" aria-label="Tirar ${esc(p.n)}" title="Tirar">×</button>
+    <button class="vaga-quem" data-p="${esc(p.n)}" data-s="${comum.has(p) ? 0 : 1}">${spr(p, 's96', !comum.has(p))}<b>${comum.has(p) ? '' : '✨ '}${esc(p.n)}</b></button>
+    ${p.sh ? `<button class="btn peq shiny-troca ${comum.has(p) ? '' : 'on'}" data-shiny="${i}" aria-pressed="${!comum.has(p)}" title="Clique para alternar">${comum.has(p) ? 'Normal' : '✨ Shiny'}</button>` : '<button class="btn peq shiny-troca" disabled title="Não existe Shiny deste Pokémon no jogo">Sem Shiny</button>'}<div class="row centro">${icos(p)}</div>
+    <span class="vaga-det">${alcance(p)} · nota ${notaTxt(p, !comum.has(p))}</span>${p.p ? `<span class="badge ac vaga-det">${esc(p.p)}</span>` : ''}</div>`;
+}
+let cacheTime = {};
+function avaliacao() {
+  const chave = cheios().map(p => p.n + (comum.has(p) ? '-' : '+')).join('|') + JSON.stringify([F.sort, F.regua]);
+  if (cacheTime.chave !== chave) cacheTime = { chave, a: avaliar(cheios(), comum, F.regua === 'igual'), trocas: null };
+  return cacheTime;
+}
+const ehMega = p => p.n.startsWith('Mega ');
+function poolSorteio() {
+  const f = F.sort;
+  return E.filter(p => p.m.length && (f.lend || !ehLendario(p)) && (!f.tipos.length || p.t.some(x => f.tipos.includes(x)))
+    && (f.shiny !== 'sim' || p.sh) && (!f.passiva || p.p) && (f.mega !== 'sem' || !ehMega(p)) && (f.mega !== 'so' || ehMega(p)));
+}
+function sortearTime() {
+  const f = F.sort;
+  let pool = poolSorteio();
+  // "só os fortes": o sorteio sai entre os melhores dentro dos filtros
+  if (f.nivel === 'forte') pool = pool.sort((a, b) => notaMeta(b) - notaMeta(a)).slice(0, Math.max(25, Math.ceil(pool.length * 0.15)));
+  const escolhidos = [], fotos = new Set();
+  const tirar = filtro => {
+    const op = pool.filter(p => !fotos.has(p.i || p.n) && filtro(p));
+    if (!op.length || escolhidos.length === 5) return;
+    const p = op[Math.floor(Math.random() * op.length)];
+    escolhidos.push(p); fotos.add(p.i || p.n);
+  };
+  // com tipos marcados, tenta pôr pelo menos um de cada
+  [...f.tipos].sort(() => Math.random() - 0.5).forEach(tipo => { if (!escolhidos.some(p => p.t.includes(tipo))) tirar(p => p.t.includes(tipo)); });
+  while (escolhidos.length < 5) { const n = escolhidos.length; tirar(() => true); if (escolhidos.length === n) break; }
+  return escolhidos;
+}
+function veredito(vit) {
+  const ref = referencia(F.regua === 'igual');
+  return vit >= ref[75] ? ['Nota alta', 'bom', 'está no quarto de cima das equipes do top 100 nesta conta']
+    : vit >= ref[50] ? ['Acima da média', 'bom', 'está na metade de cima das equipes do top 100 nesta conta']
+    : vit >= ref[15] ? ['Abaixo da média', 'medio', 'fica na metade de baixo das equipes do top 100 nesta conta']
+    : ['Nota baixa', 'ruim', 'fica abaixo de quase todas as equipes do top 100 nesta conta'];
+}
+function blocoNota() {
+  const c = cheios();
+  if (!c.length) return vazio('Clique num Pokémon abaixo para começar.');
+  // time incompleto não recebe nota: a conta é de 5 contra 5
+  if (c.length < 5) return vazio(`${5 - c.length === 1 ? 'Falta 1 Pokémon' : 'Faltam ' + (5 - c.length) + ' Pokémon'} para a nota do time.`);
+  const { a } = avaliacao();
+  const [titulo, cls, frase] = veredito(a.vit);
+  const pct = referencia(F.regua === 'igual').filter(x => x < a.vit).length;
+  return `<div class="card nota-time"><div class="medidor ${cls}" style="--v:${a.vit.toFixed(0)}"><b>${a.vit.toFixed(0)}</b><span>de 100</span></div>
+    <div class="stack" style="gap:6px"><div class="row"><h2>${titulo}</h2></div>
+    <p>Aproveitamento estimado de <b>${a.vit.toFixed(0)}%</b> contra as 100 equipes do topo: ${frase}.</p>
+    <p class="mut">Melhor que ${pct} das 100 nessa mesma conta. É uma estimativa para comparar equipes, não uma garantia de posição.</p>
+    <div class="row">${seg('regua.v', F.regua, [['meta', 'Contra o meta real (shiny)'], ['igual', 'Todos iguais, sem shiny']])}</div></div></div>`;
+}
+function blocoAnalise() {
+  const c = cheios();
+  if (!c.length) return '';
+  const { a } = avaliacao();
+  const perde = a.r.filter(x => x.saldo < -0.02).sort((x, y) => x.saldo - y.saldo).slice(0, 8);
+  const amea = META.map(m => [m, Math.max(...c.map(p => duelo(p, m, F.regua !== 'igual' && comum.has(p))))]).filter(x => x[1] < 50)
+    .sort((x, y) => (50 - y[1]) * USO.get(y[0]) - (50 - x[1]) * USO.get(x[0])).slice(0, 8);
+  let html = `<div class="card"><h3>Ameaças que ninguém do time encara</h3><div class="minis">${amea.map(([m, v]) =>
+      mini(m, `<span class="valor no" title="Melhor duelo do seu time contra ele (50 = empate)">${Math.round(v)}<small>${eqs(emTimes(m))}</small></span>`)).join('')
+      || '<p class="ok">Você tem resposta para todo o meta.</p>'}</div></div>
+    <div class="card" ${c.length < 5 ? 'hidden' : ''}><h3>Equipes do topo que mais te vencem</h3>${perde.map(x => `<div class="equipe-linha"><span class="pos">${rotulo(x.i)}</span>${fila(TIMES[x.i], x.i)}</div>`).join('') || '<p class="ok">Nenhuma.</p>'}</div>`;
+  return html;
+}
+function blocoSorteio() {
+  const f = F.sort, n = poolSorteio().length;
+  return `<section class="card sorteio"><div class="row entre"><h3>🎲 Sortear um time</h3><button class="btn pri" id="sortear" ${n < 1 ? 'disabled' : ''}>Sortear time</button></div>
+    <div class="row">${seg('sort.nivel', f.nivel, [['forte', 'Só os fortes'], ['todos', 'Qualquer um']])}${seg('sort.mega', f.mega, [['', 'Mega tanto faz'], ['so', 'Só Mega'], ['sem', 'Sem Mega']])}${seg('sort.shiny', f.shiny, [['sim', '✨ Shiny'], ['nao', 'Sem shiny']])}</div>
+    <div class="row">${marca('sort.passiva', f.passiva, 'Os 5 com passiva')}${marca('sort.lend', f.lend, 'Incluir lendários')}</div>
+    <p class="mut">Base de elementos (clique em quantos quiser):</p>${filtroTipos('sort')}
+    <p class="mut">${f.passiva && f.mega === 'so' ? 'Mega não tem passiva: desmarque um dos dois.' : n < 5 ? `Só ${n} Pokémon cabem nesses filtros.` : `${n} Pokémon cabem nesses filtros.`}</p></section>`;
+}
+function blocoSugestoes() {
+  if (cheios().length < 5) return '';
+  const c = avaliacao();
+  if (c.trocas === null) {
+    setTimeout(() => { const atual = avaliacao(); if (atual.trocas === null) { atual.trocas = calcularTrocas(); if (aba === 'time') desenhar(); } }, 30);
+    return '<div class="card"><h3>Para subir a nota</h3><p class="mut">Calculando sugestões…</p></div>';
+  }
+  return `<div class="card"><h3>Para subir a nota</h3>${c.trocas.map(g => `<div class="sugestao"><div class="row"><span class="mut">Tire</span>${mini(time[g.i], '', !comum.has(time[g.i]))}<span class="mut">e coloque um destes:</span></div>
+      <div class="opcoes">${g.ops.map(([p, v]) => `<div class="opcao">${mini(p, '', !entraNormal(p, time[g.i]))}<span class="ok"><b>${v.toFixed(0)}</b> (+${(v - c.a.vit).toFixed(0)})</span><button class="btn peq" data-aplica="${g.i}" data-novo="${esc(p.n)}">Trocar</button></div>`).join('')}</div></div>`).join('')
+    || '<p>Nenhuma troca simples melhora a nota dentro desses filtros.</p>'}
+    <p class="mut">As sugestões respeitam os filtros do sorteio (elementos, Mega, passiva). ✨ marca quem entra como Shiny.</p></div>`;
+}
+const fila = (t, i) => `<div class="equipe">${t.map(p => { const sh = !COMUNS_META[i].has(p); return `<button data-p="${esc(p.n)}" data-s="${sh ? 1 : 0}" title="${esc(p.n)}${sh ? ' ✨ shiny' : ''}" aria-label="${esc(p.n)}${sh ? ' shiny' : ''}">${spr(p, 's32', sh)}${sh ? BRILHO : ''}</button>`; }).join('')}</div>`;
+// quem entra numa troca: normal se não tem Shiny, ou se o time pede sem shiny, ou se saiu um normal por escolha
+const entraNormal = (novo, sai) => !novo.sh || F.sort.shiny === 'nao' || (comum.has(sai) && !!sai.sh);
+// para cada vaga, testa os melhores que cabem nos filtros; mostra as 2 vagas que mais rendem, com 3 opções
+function calcularTrocas() {
+  const igual = F.regua === 'igual', base = avaliar(time, comum, igual).vit;
+  const fotos = new Set(cheios().map(p => p.i || p.n));
+  const pool = poolSorteio().filter(p => !time.includes(p) && !fotos.has(p.i || p.n))
+    .sort((a, b) => notaMeta(b) + 3 * (USO.get(b) || 0) - notaMeta(a) - 3 * (USO.get(a) || 0)).slice(0, 60);
+  return VAGAS.map(i => {
+    const ops = pool.map(p => {
+      const t = time.slice(); t[i] = p;
+      return [p, avaliar(t, entraNormal(p, time[i]) ? new Set([...comum, p]) : comum, igual).vit];
+    }).filter(o => o[1] > base + 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return { i, ops };
+  }).filter(g => g.ops.length).sort((a, b) => b.ops[0][1] - a.ops[0][1]).slice(0, 2);
+}
+function escolhaResultado() {
+  const f = F.time, lista = E.filter(p => p.m.length && passa(p, f)).sort(porUso);
+  const cheio = cheios().length === 5;
+  return `<div class="row entre linha-res"><span class="mut">${lista.length} Pokémon, dos mais usados para os menos</span>${temFiltro(f) ? limparBtn('time') : ''}</div>
+    ${lista.length ? `<div class="pokes compactos">${lista.slice(0, f.n).map(p => {
+      const dentro = time.includes(p);
+      return `<div class="escolha">${card(p, { acao: 'escolhe', cls: dentro ? 'no-time' : cheio ? 'esmaecido' : '', extra: dentro ? '✓ No time' : '' })}<button class="info" data-p="${esc(p.n)}" aria-label="Ver ficha de ${esc(p.n)}" title="Ver ficha">i</button></div>`;
+    }).join('')}</div>` : vazio('Nenhum Pokémon com esses filtros.', limparBtn('time'))}
+    ${lista.length > f.n ? `<div class="mais-linha"><button class="btn" data-mais="time">Mostrar mais (${lista.length - f.n})</button></div>` : ''}`;
+}
+function abaTime() {
+  const f = F.time, c = cheios();
+  return `<div id="tab-topo" class="stack"><div class="row entre"><h2>Meu time <span class="mut">${c.length}/5</span></h2>${c.length ? '<button class="btn" id="limpar">Limpar time</button>' : ''}</div>
+      ${blocoSorteio()}
+      <div class="tabuleiro">${VAGAS.map(vaga).join('')}</div>${blocoNota()}${blocoSugestoes()}</div>
+    <div class="time-cols ${c.length ? '' : 'so-escolha'}">
+      <section class="card" id="escolher"><h3>Escolha os Pokémon</h3>
+        <div class="filtros-card solto"><input id="timeq" class="input campo" placeholder="Nome ou número" aria-label="Nome ou número" value="${esc(f.q)}" autocomplete="off">
+        ${filtroTipos('time')}${seg('time.papel', f.papel, PAPEIS)}</div>
+        <div id="res">${escolhaResultado()}</div></section>
+      ${c.length ? `<aside class="stack" id="analise">${blocoAnalise()}</aside>` : ''}
+    </div>`;
+}
+function barraTime() {
+  const b = $('#barra');
+  if (aba !== 'time' || !cheios().length) { b.hidden = true; return; }
+  const { a } = avaliacao();
+  b.innerHTML = `${VAGAS.map(i => time[i] ? `<button data-p="${esc(time[i].n)}" data-s="${comum.has(time[i]) ? 0 : 1}" title="${esc(time[i].n)}">${spr(time[i], 's48', !comum.has(time[i]))}</button>` : '<span class="oco">+</span>').join('')}
+    ${cheios().length === 5 ? `<div class="medidor p ${veredito(a.vit)[1]}" style="--v:${a.vit.toFixed(0)}" title="Nota estimada do time"><b>${a.vit.toFixed(0)}</b></div>` : `<span class="mut">${cheios().length}/5</span>`}<button class="btn peq" data-topo="1">Ver time</button>`;
+  verBarra();
+}
+function verBarra() {
+  const t = document.querySelector('#m .tabuleiro');
+  $('#barra').hidden = aba !== 'time' || !cheios().length || !t || t.getBoundingClientRect().bottom > 90;
+}
+
+// ---------- meta ----------
+function abaMeta() {
+  const uso = [...EQUIPES].sort((a, b) => b[1] - a[1] || notaDe(b[0]) - notaDe(a[0]));
+  const tipos = TIPOS.map(t => [t, TIMES.flat().filter(p => p.t.includes(t)).length]).sort((a, b) => b[1] - a[1]);
+  const vagasPct = n => Math.round(n / SLOTS * 100) + '%';
+  const nMega = TIMES.flat().filter(p => p.n.startsWith('Mega ')).length;
+  const nPass = TIMES.flat().filter(p => p.p).length;
+  const nShiny = DADOS.times.reduce((s, t) => s + t.x.filter(x => x[1]).length, 0);
+  const f = F.meta;
+  return `<p class="mut">Time da última partida de cada um dos top 100 da semana e do mês, lido do Tracker oficial em ${DADOS.coletado.split('-').reverse().join('/')}. A posição de cada Pokémon no tabuleiro é secreta.</p>
+  <div class="stat-tiles">${[[TIMES.length, 'equipes'], [vagasPct(nMega), 'das vagas são Mega'], [vagasPct(nShiny), 'são shiny'], [vagasPct(nPass), 'têm passiva']].map(([n, r]) => `<div class="stat-tile"><b>${n}</b><span>${r}</span></div>`).join('')}</div>
+  <div class="meta-cols"><section class="card"><h3>Mais usados</h3><div class="usos">${uso.slice(0, f.todos ? uso.length : 20).map(([p, n], i) =>
+    `<button class="uso t-${slug(p.t[0])}" data-p="${esc(p.n)}" style="--v:${n / TIMES.length * 100}%"><span class="pos">${i + 1}</span>${spr(p, 's32')}<span class="quem">${esc(p.n)}<span class="row">${icos(p)}</span></span><i class="barra"></i><span class="pct">${Math.round(n / TIMES.length * 100)}%<small>nota ${notaTxt(p)}</small></span></button>`).join('')}</div>
+    <div class="mais-linha"><button class="btn" id="vertodos">${f.todos ? 'Ver só os 20 primeiros' : `Ver todos (${uso.length})`}</button></div></section>
+  <section class="card"><h3>Tipos no meta (de ${SLOTS} vagas)</h3>${tipos.map(([t, n]) => `<button class="tipo-barra t-${slug(t)}" data-vergaleria="${t}" title="Ver Pokémon ${nomeTipo(t)}">${ico(t)}<span>${nomeTipo(t)}</span><i class="barra" style="--v:${n / tipos[0][1] * 100}%"></i><b>${n}</b></button>`).join('')}</section></div>
+  <section class="card"><h3>Diamante para cima: quem mais aparece</h3><p class="mut">Todas as partidas da semana nos ranks altos (Tracker oficial), sem separar Shiny de normal. Aqui entra muito mais gente que o top 100, por isso há menos Mega. A seta compara com a semana anterior.</p>
+    <div class="alto">${DADOS.meta.alto.linhas.slice(0, 20).map(([n, pres, win], i) => POR.has(n) ? `<button class="alto-linha" data-p="${esc(n)}"><span class="pos">${i + 1}</span>${spr(POR.get(n), 's32')}<span class="quem">${esc(n)}</span><span>${num(pres)}%</span><span class="mut">${num(win)}% vit.</span>${seta(pres, ALTO_ANTES.get(n) || 0)}</button>` : '').join('')}</div></section>
+  <section class="card"><h3>As ${TIMES.length} equipes</h3>${TIMES.slice(0, f.n).map((t, i) => `<div class="equipe-linha"><span class="pos">${rotulo(i)}</span>${fila(t, i)}<button class="btn peq" data-usa="${i}">Copiar para meu time</button></div>`).join('')}
+    ${f.n < TIMES.length ? `<div class="mais-linha"><button class="btn" data-mais="meta">Mostrar mais (${TIMES.length - f.n})</button></div>` : ''}</section>`;
+}
+
+// ---------- passivas ----------
+const PASSIVAS = [
+  ['Rocky Helmet','ROCK','Reforço','Devolve 20% do dano de cada golpe recebido.'],
+  ['Rain Dance','WATER','Reforço','+20% de dano e recarga 10% mais rápida para ele e aliados de total até 500 sem mega. Não soma com outra.'],
+  ['Swarm','BUG','Reforço','+35% de dano, mais 5% por outro Inseto no time (até +50%).'],
+  ['Intimidate','DRAGON','Reforço','O time toma 10% menos dano. Só vale se for o único Dragão do time (megas contam).'],
+  ['Iron Defense','STEEL','Reforço','+35% de Defesa e Def. Especial.'],
+  ['Burn','FIRE','De ciclo','Alvo perde 4% do HP máximo por segundo durante 5 s.'],
+  ['Poison','POISON','De ciclo','O inimigo mais longe perde 1,5% do HP máximo por segundo durante 12 s.'],
+  ['Freeze','ICE','De ciclo','Por 2,5 s o alvo não ataca nem anda e toma 20% a mais.'],
+  ['Paralyze','ELECTRIC','De ciclo','Atrasa as recargas 3 s; por 12 s ficam 30% mais lentas e 25% de chance de o ataque falhar.'],
+  ['Leech Seed','GRASS','De ciclo','Drena 1,5% do HP máximo por 10 s no inimigo mais longe e cura quem plantou (até 15%).'],
+  ['Dig','GROUND','De ciclo','Desvia do próximo golpe de 600 que receber.'],
+  ['Confusion','PSYCHIC','De ciclo','O próximo golpe do alvo (até 600) acerta um aliado dele.'],
+  ['Fear','GHOST','De ciclo','Por 4 s o alvo recua sem atacar.'],
+  ['Rock Smash','FIGHTING','De ciclo','Alvo perde 20% de Defesa e Def. Especial por 15 s.'],
+  ['Whirlwind','FLYING','De ciclo','Empurra o alvo para o fundo e causa 15% do HP máximo.'],
+  ['Assurance','DARK','De ciclo','25% do HP máximo do alvo mais 25% do HP que falta.'],
+  ['Charm','FAIRY','De ciclo','Puxa o inimigo mais longe para a frente e causa 10% do HP máximo.'],
+  ['Recover','NORMAL','Cura','Aos 50% de HP, cura 20% do aliado mais ferido (só total até 500 sem mega).'],
+];
+const efeito = n => PASSIVAS.find(x => x[0] === n);
+function abaPassivas() {
+  const f = F.passivas;
+  return `<div class="row">${seg('passivas.quem', f.quem, [['', 'Todas'], ['Reforço', 'Reforço'], ['De ciclo', 'De ciclo'], ['Cura', 'Cura']])}</div>
+  <div class="grid">${PASSIVAS.filter(x => !f.quem || x[2] === f.quem).map(([n, t, q, d]) => {
+    const quem = E.filter(p => p.p === n).sort(ORDEM.nota);
+    const tudo = f.abertas[n];
+    return `<div class="card"><div class="row passiva-topo">${ico(t, 'g')}<h2>${n}</h2><span class="badge">${q}</span></div><p>${d}</p>
+      <div class="minis">${quem.slice(0, tudo ? quem.length : 8).map(p => mini(p, `<span class="valor">${notaTxt(p)}</span>`)).join('')}</div>
+      ${quem.length > 8 ? `<div class="mais-linha"><button class="btn peq" data-verpassiva="${n}">${tudo ? 'Ver menos' : `Ver mais (${quem.length - 8})`}</button></div>` : ''}</div>`;
+  }).join('')}</div>
+  <p class="mut rodape">Só têm passiva as últimas evoluções com total de status até 500, sem lendário e sem mega. "Reforço" liga no segundo 0; "De ciclo" sai no segundo 0 e de novo quando o Pokémon usa todos os golpes.</p>`;
+}
+
+// ---------- como funciona ----------
+const textoComo = () => {
+  return `
+  <p><b>Dos dados do jogo:</b> status, tipos, golpes, recarga, alcance, passivas (Pokedex em CSV e Wiki) e a tabela de tipos amplificada (×5,5 · ×2,5 · ×0,33 · ×0,17).</p>
+  <p><b>Nota do pokemon:</b> em 30 segundos, quanto do HP do adversário ele tira contra quanto perde, na média das equipes do top 100 (quem é mais usado pesa mais). Acima de 50, leva vantagem.</p>
+  <p><b>Nota da equipe:</b> uma conta de desgaste contra cada uma das 100 equipes. A nota é o aproveitamento estimado nesses confrontos (vitória folgada pesa mais que apertada).</p>
+  <h3>O que a conta não enxerga</h3>
+  <ul><li><b>Meta agora</b> (tier list) é uso real: não é conta nossa. As outras duas são estimativa, explicada abaixo.</li><li>Nível, IV, qualidade e potência são iguais para todos. No jogo isso pesa muito. Shiny (status ×3) muda tudo: cada Pokémon tem a nota da versão Shiny e a da normal. Outland, lendários e bosses não têm Shiny (a Pokedex não traz chance de shiny deles); a Mega segue a espécie base.</li>
+  <li>Posição exata no tabuleiro, escolha de alvo e Z-Move ficam de fora; as passivas entram aproximadas.</li>
+  <li>Lendários têm um bônus de ×4 nos status que não está na conta.</li>
+  <li>Testada contra o próprio top 100, a nota não acompanha a ordem do ranking: nível, qualidade e jogador pesam.</li>
+  <li>A velocidade não entra, e a nota individual (tier list) não considera passivas nem o quanto o pokemon é usado.</li>
+  <li>A nota não foi conferida contra lutas reais. Use para comparar opções e confirme no Amistoso ou no Treinamento.</li></ul>`;
+};
+
+
+// ---------- ficha ----------
+const CAPTURA = { pokebola: 'Pokébola, na hunt', mega: 'Mega evolução', arena_mistica: 'Arena Mística', boss: 'Boss' };
+function botaoTime(p) {
+  if (time.includes(p)) return '<button class="btn" disabled>✓ No time</button>';
+  if (cheios().length === 5) return '<button class="btn" disabled>Time cheio</button>';
+  return `<button class="btn pri" data-poe="${esc(p.n)}">Pôr no meu time</button>`;
+}
+function ficha(p) {
+  const sh = verShiny && !!p.sh;
+  const duelos = META.filter(m => m !== p).map(m => [m, duelo(p, m)]).sort((a, b) => b[1] - a[1]);
+  const lado = (titulo, lista, cls) => `<div class="ficha-sec"><h3>${titulo}</h3><div class="minis">${lista.map(([m, v]) => mini(m, `<span class="valor ${cls}" title="Duelo estimado (50 = empate)">${Math.round(v)}</span>`)).join('') || '<p class="mut">Ninguém do meta.</p>'}</div></div>`;
+  const grupos = {};
+  for (const t of TIPOS) { const m = mult(t, p.t); if (m !== 1) (grupos[m] = grupos[m] || []).push(t); }
+  const classe = m => m > 3 ? 'x55' : m > 1 ? 'x25' : m === 0 ? 'x0' : m > 0.2 ? 'x033' : 'x017';
+  const linhas = sinal => Object.keys(grupos).map(Number).filter(m => sinal ? m > 1 : m < 1).sort((a, b) => b - a)
+    .map(m => `<div class="fraq-linha ${classe(m)}"><b>${fmt(m)}</b><div>${grupos[m].map(chip).join('')}</div></div>`).join('') || '<p class="mut">Nenhum.</p>';
+  const meus = [...new Set(p.m.map(g => g[4]))];
+  const forte = TIPOS.filter(d => meus.some(a => mult(a, [d]) > 1));
+  const rot = ['HP', 'Ataque', 'Defesa', 'Atq. Esp.', 'Def. Esp.', 'Veloc.'];
+  const usos = [];
+  DADOS.times.forEach(t => t.t.forEach((n, i) => { if (n === p.n) usos.push(t.x[i]); }));
+  const golpes = [...p.m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return `<div class="ficha-topo t-${slug(p.t[0])}">${spr(p, 's128', sh)}
+    <div class="stack" style="gap:8px"><span class="ficha-id">#${p.d} · ${alcance(p)}</span><h2 id="ficha-nome">${sh ? '✨ ' : ''}${esc(p.n)} ${sh ? letra(faixaDe(p, 'shiny')) : ''}${selo(p)}</h2><div class="tipos">${p.t.map(chip).join('')}</div>
+      <div class="ficha-nota"><b class="num">${notaTxt(p, sh)}</b><span class="mut">${p.m.length ? '/100 contra o meta (estimativa)' : 'Sem golpes cadastrados, sem nota'}</span></div>
+      ${!sh && p.m.length ? `<p class="mut">Só contra outros sem shiny: nota ${notaMeta(p).toFixed(0)} ${letra(faixaDe(p, 'normal'))}</p>` : ''}
+      ${p.sh ? `<div class="seg"><button class="${sh ? '' : 'on'}" data-vershiny="0">Normal</button><button class="${sh ? 'on' : ''}" data-vershiny="1">✨ Shiny</button></div>` : '<p>' + SEM_SHINY + ' Este Pokémon não tem versão Shiny no jogo.</p>'}</div>
+    <div class="ficha-acoes">${botaoTime(p)}<button class="btn" data-fechar="1" aria-label="Fechar">×</button></div></div>
+  ${p.m.length ? `<div class="ficha-lados">${lado('Bom contra', duelos.filter(x => x[1] >= 50).slice(0, 8), 'ok')}${lado('Fraco contra', duelos.filter(x => x[1] < 50).slice(-8).reverse(), 'no')}</div>
+  <p class="ficha-aviso mut">Duelo 1 contra 1 estimado com os Pokémon do top 100: 50 = empate, acima leva vantagem.${sh ? '' : ' Aqui os dois lados sem shiny.'}</p>` : ''}
+  <div class="ficha-duo"><div class="ficha-sec"><h3>Toma mais de</h3><div class="fraq">${linhas(true)}</div><h3 class="sub">Resiste a</h3><div class="fraq">${linhas(false)}</div>
+      <h3 class="sub">Os golpes dele batem forte em</h3><div class="row">${forte.map(t => ico(t, 'g')).join('') || '—'}</div></div>
+    <div class="ficha-sec"><h3>Status base</h3>${sh ? '<p><b>✨ Shiny:</b> no jogo, todos os status valem ×3 em cima destes.</p>' : ''}${p.s.map((v, i) => `<div class="stat ${v >= 110 ? 'alto' : v < 60 ? 'baixo' : ''}" style="--v:${Math.min(100, v / 1.8)}%"><span>${rot[i]}</span><b>${v}</b><i></i></div>`).join('')}<p class="mut">Total ${bst(p)}</p>
+      <h3 class="sub">Passiva</h3><p>${p.p ? `<b>${esc(p.p)}</b>: ${efeito(p.p) ? efeito(p.p)[3] : ''}` : 'Sem passiva'}</p>
+      <h3 class="sub">No meta</h3><p>Usado em <b>${emTimes(p)}</b> das ${TIMES.length} equipes.${usos.length ? ` ${usos.filter(x => x[1]).length} de ${usos.length} são shiny.` : ''}${ALTO.has(p.n) ? ` De Diamante para cima: ${num(ALTO.get(p.n).pres)}% de presença e ${num(ALTO.get(p.n).win)}% de vitória nesta semana.` : ''}</p>
+      <h3 class="sub">Como conseguir</h3><p>${esc(CAPTURA[p.c] || p.c.replace('_', ' '))}${p.h ? ` · hunt nível ${Number(p.h).toLocaleString('pt-BR')}` : ''}</p></div></div>
+  <div class="ficha-sec">${golpes.length ? `<details><summary class="btn">Ver os ${golpes.length} golpes</summary><div class="wrap"><table class="tabela"><thead><tr><th>Golpe</th><th>Tipo</th><th class="dir">Poder</th><th class="dir">Recarga</th><th>Categoria</th></tr></thead><tbody>${golpes.map(g => `<tr><td>${esc(g[0])}</td><td>${ico(g[4])}</td><td class="dir">${g[1]}</td><td class="dir">${String(g[2]).replace('.', ',')} s</td><td>${g[3] === 'F' ? 'Físico' : 'Especial'}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="mut">Sem golpes cadastrados.</p>'}</div>`;
+}
+
+// ---------- navegação (hash), modais e desenho ----------
+const ICONES = {
+  pokemon: ['Pokémon', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'],
+  tiers: ['Tier list', '<path d="M4 6h16M4 12h11M4 18h6"/>'],
+  meta: ['Meta', '<path d="M5 20v-8M12 20V4M19 20v-5"/>'],
+  time: ['Meu time', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/>'],
+  passivas: ['Passivas', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+};
+const ABAS = { pokemon: abaPokemon, tiers: abaTiers, meta: abaMeta, time: abaTime, passivas: abaPassivas };
+let aba = 'pokemon', aberta = null, empilhada = false, verShiny = true;
+
+function desenharAbas() {
+  $('#abas').innerHTML = Object.entries(ICONES).map(([k, [n, d]]) =>
+    `<button class="aba ${k === aba ? 'on' : ''}" data-aba="${k}" ${k === aba ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${n}${k === 'time' ? `<span class="badge">${cheios().length}/5</span>` : ''}</button>`).join('');
+}
+function desenhar(topo) {
+  desenharAbas();
+  const ativo = document.activeElement;
+  const foco = ativo && $('#m').contains(ativo) ? seletorDe(ativo) : null;
+  const y = scrollY;
+  $('#m').innerHTML = ABAS[aba]();
+  scrollTo(0, topo ? 0 : y);
+  if (foco) { const el = $('#m ' + foco); if (el) el.focus({ preventScroll: true }); }
+  barraTime();
+}
+function seletorDe(el) {
+  if (el.id) return '#' + el.id;
+  const a = [...el.attributes].filter(x => x.name.startsWith('data-'));
+  return a.length ? el.tagName.toLowerCase() + a.map(x => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : null;
+}
+const resultado = () => { $('#res').innerHTML = aba === 'time' ? escolhaResultado() : galResultado(); };
+
+const dlg = $('#ficha'), ajuda = $('#ajuda');
+// o aviso não pode ficar dentro do modal quando o conteúdo dele é trocado ou fechado
+const soltarAviso = () => document.body.appendChild($('#aviso'));
+function mostrarFicha(p) {
+  aberta = p;
+  soltarAviso();
+  dlg.innerHTML = ficha(p);
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  document.body.classList.add('travado');
+  dlg.focus();
+}
+const hist = (metodo, hash, estado) => { try { history[metodo](estado || null, '', '#' + hash); } catch (e) {} };
+function abrirFicha(p) {
+  // um clique dentro da ficha troca o conteúdo; Voltar continua fechando
+  if (dlg.open) hist('replaceState', 'p=' + encodeURIComponent(p.n), history.state);
+  else { hist('pushState', 'p=' + encodeURIComponent(p.n), { ficha: 1 }); empilhada = true; }
+  mostrarFicha(p);
+}
+function soltarFicha() {
+  aberta = null; empilhada = false;
+  soltarAviso();
+  if (dlg.open) dlg.close();
+  document.body.classList.remove('travado');
+}
+function fecharFicha() {
+  if (empilhada && history.state && history.state.ficha) { soltarFicha(); history.back(); }
+  else { soltarFicha(); hist('replaceState', aba); }
+}
+function irPara(nova) {
+  soltarFicha();
+  if (nova !== aba) hist('pushState', nova);
+  aba = nova; desenhar(true);
+}
+function lerHash() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('p=')) {
+    let p; try { p = POR.get(decodeURIComponent(h.slice(2))); } catch (e) {}
+    if (p) { empilhada = !!(history.state && history.state.ficha); mostrarFicha(p); return; }
+  }
+  soltarFicha();
+  const nova = ABAS[h] ? h : 'pokemon';
+  if (nova !== aba) { aba = nova; desenhar(true); }
+}
+addEventListener('popstate', lerHash);
+addEventListener('hashchange', lerHash);
+dlg.addEventListener('cancel', e => { e.preventDefault(); fecharFicha(); });
+dlg.addEventListener('close', () => { if (aberta) fecharFicha(); });
+
+let relogio;
+function aviso(html) {
+  const t = $('#aviso');
+  (dlg.open ? dlg : document.body).appendChild(t);
+  t.innerHTML = html; t.hidden = false;
+  clearTimeout(relogio);
+  relogio = setTimeout(() => { t.hidden = true; }, 3500);
+}
+function mudouTime() {
+  desenhar();
+  if (aberta) { const y = dlg.scrollTop; soltarAviso(); dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; }
+}
+
+// ---------- busca global com sugestões ----------
+const busca = $('#busca'), sug = $('#sug');
+let achados = [], sel = 0;
+function procurar(texto) {
+  const q = semAcento(texto.trim()).replace(/^#/, '');
+  if (!q) return [];
+  const peso = p => /^\d+$/.test(q) ? (String(p.d) === q ? 0 : 9)
+    : semAcento(p.n) === q ? 0 : semAcento(p.n).startsWith(q) ? 1 : semAcento(p.n).includes(q) ? 2 : 9;
+  return E.map(p => [p, peso(p)]).filter(x => x[1] < 9)
+    .sort((a, b) => a[1] - b[1] || emTimes(b[0]) - emTimes(a[0]) || a[0].d - b[0].d || a[0].n.length - b[0].n.length).slice(0, 8).map(x => x[0]);
+}
+function sugerir() {
+  if (!busca.value.trim()) { sug.hidden = true; return; }
+  sug.innerHTML = achados.map((p, i) => `<button role="option" aria-selected="${i === sel}" class="mini ${i === sel ? 'sel' : ''}" data-sug="${esc(p.n)}">${spr(p, 's32')}<span class="quem"><b>${esc(p.n)}</b><span class="tipos">${icos(p)}</span></span><span class="valor mut">#${p.d}</span></button>`).join('')
+    || '<p class="mut">Nada com esse nome.</p>';
+  sug.hidden = false;
+}
+function escolherSugestao(p) {
+  verShiny = true;
+  sug.hidden = true; busca.value = ''; busca.blur();
+  const g = $('#galq');
+  F.gal.q = ''; if (g) { g.value = ''; resultado(); }
+  abrirFicha(p);
+}
+busca.addEventListener('input', () => {
+  achados = procurar(busca.value); sel = 0; sugerir();
+  // o mesmo valor filtra a galeria
+  if (aba === 'pokemon') { F.gal.q = busca.value.trim(); F.gal.n = 60; $('#galq').value = busca.value; resultado(); }
+});
+busca.addEventListener('focus', () => { achados = procurar(busca.value); sel = 0; sugerir(); });
+busca.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (achados.length) { sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + achados.length) % achados.length; sugerir(); }
+  } else if (e.key === 'Enter' && achados[sel]) { e.preventDefault(); escolherSugestao(achados[sel]); }
+  else if (e.key === 'Escape') { e.preventDefault(); sug.hidden = true; busca.blur(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !dlg.open && !ajuda.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); busca.focus(); }
+});
+
+// ---------- cliques e mudanças ----------
+document.addEventListener('click', e => {
+  if (!e.target.closest('.busca-caixa')) sug.hidden = true;
+  if (e.target === dlg) return fecharFicha();
+  if (e.target === ajuda) return ajuda.close();
+  const el = e.target.closest('button');
+  if (!el) return;
+  const d = el.dataset;
+  if (d.sug !== undefined) escolherSugestao(POR.get(d.sug));
+  else if (d.aba) irPara(d.aba);
+  else if (d.p !== undefined) { verShiny = d.s !== '0'; abrirFicha(POR.get(d.p)); }
+  else if (d.fechar) fecharFicha();
+  else if (el.id === 'abre-ajuda') { $('#ajuda-texto').innerHTML = textoComo(); ajuda.showModal(); }
+  else if (el.id === 'fecha-ajuda') ajuda.close();
+  else if (d.tipo) {
+    const l = F[d.tela].tipos, i = l.indexOf(d.tipo);
+    if (i >= 0) l.splice(i, 1); else { l.push(d.tipo); if (d.tela !== 'sort' && l.length > 2) l.shift(); }
+    if (F[d.tela].n) F[d.tela].n = d.tela === 'gal' ? 60 : 40;
+    desenhar();
+  }
+  else if (d.seg) { const [a, k] = d.seg.split('.'); if (a === 'regua') F.regua = d.v; else F[a][k] = d.v; desenhar(); }
+  else if (el.id === 'sortear') {
+    const novo = sortearTime();
+    time = novo.slice(); comum = new Set(novo.filter(p => F.sort.shiny === 'nao' || !p.sh));
+    // contra shiny, time sem shiny dá quase zero: compara em pé de igualdade
+    F.regua = F.sort.shiny === 'nao' ? 'igual' : 'meta';
+    salvar(); desenhar();
+    $('.tabuleiro').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  else if (d.limpa) { const f = F[d.limpa]; f.tipos = []; if (d.limpa !== 'tier') { f.papel = ''; f.q = ''; } if (d.limpa === 'gal') { f.passiva = f.mega = false; busca.value = ''; } desenhar(); }
+  else if (d.mais) { F[d.mais].n += d.mais === 'gal' ? 60 : d.mais === 'time' ? 40 : 20; desenhar(); }
+  else if (d.abre) { F.tier.abertos[d.abre] = true; desenhar(); }
+  else if (d.vergaleria !== undefined) { Object.assign(F.gal, novoFiltro(), { tipos: d.vergaleria ? [d.vergaleria] : F.tier.tipos.slice(), passiva: false, mega: false, n: 60 }); irPara('pokemon'); }
+  else if (d.verpassiva) { F.passivas.abertas[d.verpassiva] = !F.passivas.abertas[d.verpassiva]; desenhar(); }
+  else if (el.id === 'vertodos') { F.meta.todos = !F.meta.todos; desenhar(); }
+  else if (d.escolhe) {
+    const p = POR.get(d.escolhe), i = time.indexOf(p);
+    if (i >= 0) { time[i] = null; salvar(); desenharMantendo(el); }
+    else if (por(p)) desenharMantendo(el);
+    else aviso('Time cheio: remova alguém.');
+  }
+  else if (d.poe) { if (por(POR.get(d.poe))) { mudouTime(); aviso(`Adicionado (${cheios().length}/5). <button class="btn peq" data-aba="time">Ver meu time</button>`); } }
+  else if (d.tira !== undefined) { time[+d.tira] = null; salvar(); desenhar(); }
+  else if (d.usa !== undefined) {
+    if (cheios().length && !confirm('Substituir o seu time por essa equipe?')) return;
+    time = TIMES[+d.usa].slice(); comum = new Set(COMUNS_META[+d.usa]); salvar(); irPara('time');
+  }
+  else if (el.id === 'limpar') { if (confirm('Limpar o time?')) { time = []; salvar(); desenhar(); } }
+  else if (d.escolher) $('#escolher').scrollIntoView({ behavior: 'smooth' });
+  else if (d.topo) scrollTo({ top: 0, behavior: 'smooth' });
+  else if (d.aplica !== undefined) { const novo = POR.get(d.novo); if (entraNormal(novo, time[+d.aplica])) comum.add(novo); else comum.delete(novo); time[+d.aplica] = novo; salvar(); desenhar(); }
+  else if (d.shiny !== undefined) { const q = time[+d.shiny]; if (!comum.delete(q)) comum.add(q); salvar(); desenhar(); }
+  else if (d.vershiny !== undefined) { verShiny = d.vershiny === '1'; const y = dlg.scrollTop; soltarAviso(); dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; }
+  else if (el.id === 'trocas') {
+    el.textContent = 'Calculando…'; el.disabled = true;
+    setTimeout(() => { avaliacao().trocas = calcularTrocas(); if (aba === 'time') desenhar(); }, 30);
+  }
+});
+// mantém o cartão clicado no mesmo lugar da tela quando o topo muda de altura
+function desenharMantendo(el) {
+  const s = seletorDe(el), antes = el.getBoundingClientRect().top;
+  desenhar();
+  const novo = $('#m ' + s);
+  if (novo) { scrollBy(0, novo.getBoundingClientRect().top - antes); novo.focus({ preventScroll: true }); barraTime(); }
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'galq') { F.gal.q = el.value.trim(); F.gal.n = 60; busca.value = el.value; resultado(); }
+  else if (el.id === 'timeq') { F.time.q = el.value.trim(); F.time.n = 40; resultado(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.id === 'ordem') { F.gal.ordem = el.value; F.gal.n = 60; resultado(); }
+  else if (el.dataset.marca) { const [a, k] = el.dataset.marca.split('.'); F[a][k] = el.checked; desenhar(); }
+});
+addEventListener('scroll', verBarra, { passive: true });
+desenharAbas();
+$('#m').innerHTML = ABAS[aba]();
+lerHash();
