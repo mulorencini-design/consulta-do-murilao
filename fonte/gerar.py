@@ -49,7 +49,8 @@ dados = {"coletado": times["coletado"], "especies": list(especies.values()),
                     "x": [[0, int(bool(c["shiny"]))] for c in t["time"]]}
                    for t in times["times"]],
          "meta": json.load(open(raiz / "dados/meta.json", encoding="utf-8")),
-         "historico": json.load(open(raiz / "dados/historico.json", encoding="utf-8"))}
+         "historico": json.load(open(raiz / "dados/historico.json", encoding="utf-8")),
+         "faixas": json.loads((raiz / "dados/faixas.json").read_text(encoding="utf-8")) if (raiz / "dados/faixas.json").exists() else None}
 js = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = (raiz / "fonte/modelo.html").read_text(encoding="utf-8")
 css = "".join((raiz / a).read_text(encoding="utf-8") for a in ("docs/design.css", "fonte/extra.css"))

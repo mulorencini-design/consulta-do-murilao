@@ -210,3 +210,12 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .destino.bom{color:#4fd07c}.destino.medio{color:#f0b64a}.destino.ruim{color:#ff6b7d}
 .destino b{color:inherit}
 @media (max-width:800px){.destinos{grid-template-columns:1fr 1fr}}
+.elos{overflow-x:auto}
+.elos table{width:100%;border-collapse:collapse;font-size:13px}
+.elos th,.elos td{padding:5px 6px;border-bottom:1px solid var(--ln-2);text-align:right;white-space:nowrap}
+.elos thead th{font:600 11px var(--f-mono);color:var(--mut);text-transform:uppercase}
+.elos thead th:nth-child(2),.elos tbody th{text-align:left}
+.elos tbody th button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.elos td.on,.elos thead th.on{color:var(--tx);font-weight:700;background:rgba(246,200,75,.09)}
+.elos .pos{color:var(--mut)}
+@media (max-width:800px){.elos table{font-size:12px}.elos th,.elos td{padding:5px 4px}.elos .pos,.elos .outra{display:none}}

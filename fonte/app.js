@@ -259,7 +259,7 @@ const F = {
   gal: { ...novoFiltro(), passiva: false, mega: false, lend: false, versao: 'juntos', ordem: 'nota', n: 60 },
   tier: { tipos: [], lend: false, papel: '', versao: 'real', abertos: {} },
   time: { ...novoFiltro(), n: 40 },
-  meta: { todos: false, n: 20 },
+  meta: { todos: false, n: 20, elo: 'challenger' },
   passivas: { quem: '', abertas: {} },
   // sorteio: os mesmos filtros valem para as sugestões de troca
   sort: { tipos: [], mega: '', shiny: 'sim', nivel: 'forte', passiva: false, lend: false },
@@ -560,6 +560,25 @@ function verBarra() {
 }
 
 // ---------- meta ----------
+// uso nos 2000 primeiros da semana, por faixa de posição
+const curto = nome => nome.replace('Diamante (até ', 'Diam. ').replace(')', '');
+function blocoElos(f) {
+  const FX = DADOS.faixas;
+  if (!FX) return '';
+  const atual = FX.faixas.find(x => x.id === f.elo) || FX.faixas[0];
+  const antes = FX.antes && FX.antes.uso[atual.id];
+  const linhas = Object.entries(atual.uso).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([k, v], i) => {
+    const [n, sh] = k.split('|'), p = POR.get(n);
+    if (!p) return '';
+    return `<tr><td class="pos">${i + 1}</td><th scope="row"><button data-p="${esc(n)}" data-s="${sh}">${spr(p, 's32', sh === '1')}<span>${sh === '1' ? '✨ ' : ''}${esc(n)}</span></button></th>${FX.faixas.map(x =>
+      `<td class="${x.id === atual.id ? 'on' : 'outra'}">${x.uso[k] ? num(x.uso[k]) + '%' : '—'}</td>`).join('')}<td>${antes ? seta(v, antes[k] || 0) : ''}</td></tr>`;
+  }).join('');
+  return `<section class="card"><h3>Por elo: os 2.000 primeiros da semana</h3>
+    <p class="mut">Os que pontuam no fim da temporada. Em cada faixa, a porcentagem das equipes que usa o Pokémon, em ${br(FX.data)}.${antes ? ` A seta compara a faixa escolhida com ${br(FX.antes.data)}, em pontos.` : ''}</p>
+    ${seg('meta.elo', atual.id, FX.faixas.map(x => [x.id, `${x.nome}<small>${x.de}º a ${x.ate}º</small>`]))}
+    <p><b>${atual.times}</b> equipes lidas · <b>${num(atual.mega)}%</b> das vagas são Mega · <b>${num(atual.shiny)}%</b> são Shiny</p>
+    <div class="elos"><table><thead><tr><th class="pos"></th><th>Pokémon</th>${FX.faixas.map(x => `<th class="${x.id === atual.id ? 'on' : 'outra'}">${curto(x.nome)}</th>`).join('')}<th></th></tr></thead><tbody>${linhas}</tbody></table></div></section>`;
+}
 function abaMeta() {
   const uso = [...EQUIPES].sort((a, b) => b[1] - a[1] || notaDe(b[0]) - notaDe(a[0]));
   const tipos = TIPOS.map(t => [t, TIMES.flat().filter(p => p.t.includes(t)).length]).sort((a, b) => b[1] - a[1]);
@@ -570,7 +589,8 @@ function abaMeta() {
   const f = F.meta;
   return `<p class="mut">Time da última partida de cada um dos top 100 da semana e do mês, lido do Tracker oficial em ${DADOS.coletado.split('-').reverse().join('/')}. A posição de cada Pokémon no tabuleiro é secreta.</p>
   <div class="stat-tiles">${[[TIMES.length, 'equipes'], [vagasPct(nMega), 'das vagas são Mega'], [vagasPct(nShiny), 'são shiny'], [vagasPct(nPass), 'têm passiva']].map(([n, r]) => `<div class="stat-tile"><b>${n}</b><span>${r}</span></div>`).join('')}</div>
-  <div class="meta-cols"><section class="card"><h3>Mais usados</h3><div class="usos">${uso.slice(0, f.todos ? uso.length : 20).map(([p, n], i) =>
+  ${blocoElos(f)}
+  <div class="meta-cols"><section class="card"><h3>Mais usados no top 100</h3><div class="usos">${uso.slice(0, f.todos ? uso.length : 20).map(([p, n], i) =>
     `<button class="uso t-${slug(p.t[0])}" data-p="${esc(p.n)}" style="--v:${n / TIMES.length * 100}%"><span class="pos">${i + 1}</span>${spr(p, 's32')}<span class="quem">${esc(p.n)}<span class="row">${icos(p)}</span></span><i class="barra"></i><span class="pct">${Math.round(n / TIMES.length * 100)}%<small>nota ${notaTxt(p)}</small></span></button>`).join('')}</div>
     <div class="mais-linha"><button class="btn" id="vertodos">${f.todos ? 'Ver só os 20 primeiros' : `Ver todos (${uso.length})`}</button></div></section>
   <section class="card"><h3>Tipos no meta (de ${SLOTS} vagas)</h3>${tipos.map(([t, n]) => `<button class="tipo-barra t-${slug(t)}" data-vergaleria="${t}" title="Ver Pokémon ${nomeTipo(t)}">${ico(t)}<span>${nomeTipo(t)}</span><i class="barra" style="--v:${n / tipos[0][1] * 100}%"></i><b>${n}</b></button>`).join('')}</section></div>
@@ -902,6 +922,7 @@ function blocoExemplar(x, i) {
         <p class="mut">IV de cada stat (máximo 32). ★ = pesa na luta para esta espécie.</p></div>
       <div><h3>No meta</h3><p>${uso ? `Uso no topo: <b>${num(uso)}%</b> ${ANTES ? seta(uso, antes) : ''}` : 'Sem uso no topo nesta versão.'}</p>
         <p>${alto ? `De Diamante para cima: ${num(alto.pres)}% de presença e ${num(alto.win)}% de vitória (Shiny e normal juntos).` : 'Fora dos 100 mais usados de Diamante para cima.'}</p>
+        ${DADOS.faixas ? `<p>Por elo: ${DADOS.faixas.faixas.map(x => `${curto(x.nome)} <b>${num(x.uso[p.n + '|' + (shiny ? 1 : 0)] || 0)}%</b>`).join(' · ')}</p>` : ''}
         <h3>O que fazer</h3>${dicas.length ? `<ul>${dicas.map(d => `<li>${d}</li>`).join('')}</ul>` : '<p>Está pronto: nada óbvio para melhorar.</p>'}
         <p><button class="btn pri" data-guarda="${i}" ${salvos.some(y => y.id === idSalvo(p, x)) ? 'disabled' : ''}>${salvos.some(y => y.id === idSalvo(p, x)) ? '✓ Salvo' : 'Salvar este Pokémon'}</button> <button class="btn" data-aba="time">Ir para Meu time</button></p></div></div>
     <div class="ex-cols">${lado('Bom contra', duelos.filter(d => d[1] >= 50).slice(0, 6), 'ok')}${lado('Fraco contra', duelos.filter(d => d[1] < 50).slice(-6).reverse(), 'no')}</div>
