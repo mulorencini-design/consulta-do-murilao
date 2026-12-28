@@ -199,3 +199,6 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .veredito{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-weight:800}
 .veredito.bom{color:#4fd07c}.veredito.medio{color:#f0b64a}.veredito.ruim{color:#ff6b7d}
 @media (max-width:640px){.ex-cols{grid-template-columns:1fr}.ex-topo{grid-template-columns:auto 1fr}.ex-topo .medidor{grid-column:1/-1;justify-self:center}}
+.salvos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--s-2);margin:var(--s-3) 0}
+.salvo{display:flex;flex-direction:column;gap:6px;padding:var(--s-2);border:1px solid var(--ln-2);border-radius:var(--r-2);min-width:0}
+.salvo.on{border-color:var(--ac)}

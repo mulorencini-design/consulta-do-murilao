@@ -94,7 +94,7 @@ function duelo(a, b, comum = false) {
 }
 
 // ---------- equipe contra equipe (desgaste, com as passivas aproximadas) ----------
-function preparar(time, comuns) {
+function preparar(time, comuns, meus) {
   const dragoes = time.filter(p => p.t.includes('DRAGON')).length;
   const insetos = time.filter(p => p.t.includes('BUG')).length;
   const chuva = time.some(p => p.p === 'Rain Dance');
@@ -105,6 +105,9 @@ function preparar(time, comuns) {
     if (p.p === 'Swarm') forca *= 1 + Math.min(0.5, 0.35 + 0.05 * (insetos - 1));
     if (p.p === 'Iron Defense') aguenta *= 1.35;
     if (comuns && comuns.has(p)) { forca *= COMUM_BATE; aguenta *= COMUM_AGUENTA; }
+    // Pokémon salvo: entra com o IV, a qualidade, a potência e o Z-Move dele
+    const meu = meus && meuDe(p);
+    if (meu) { const k = fatores(p, meu); forca *= k.atk; aguenta *= k.aguenta; return { p: comZ(p, meu.z), forca, aguenta, vida: 1 }; }
     return { p, forca, aguenta, vida: 1 };
   });
 }
@@ -112,8 +115,8 @@ function preparar(time, comuns) {
 const EXTRA = { 'Burn': 0.3, 'Poison': 0.27, 'Leech Seed': 0.22, 'Whirlwind': 0.2, 'Assurance': 0.4, 'Charm': 0.15 };
 // quanto o alvo deixa de atacar ou apanha a mais
 const CONTROLE = { 'Freeze': 0.12, 'Paralyze': 0.15, 'Fear': 0.12, 'Confusion': 0.1, 'Dig': 0.08 };
-function batalha(ta, tb, ca, cb) {
-  const A = preparar(ta, ca), B = preparar(tb, cb);
+function batalha(ta, tb, ca, cb, meus) {
+  const A = preparar(ta, ca, meus), B = preparar(tb, cb);
   // a ordem das vagas não pode mudar o resultado: ordem fixa e dano repartido entre os vivos
   // (corpo a corpo, que está na frente, recebe o dobro da atenção do atirador)
   for (const lado of [A, B]) lado.sort((x, y) => x.p.a - y.p.a || x.p.n.localeCompare(y.p.n));
@@ -152,9 +155,9 @@ function batalha(ta, tb, ca, cb) {
 }
 // quem não é shiny em cada equipe do top 100
 const COMUNS_META = DADOS.times.map((d, i) => new Set(TIMES[i].filter((p, k) => !d.x[k][1])));
-function avaliar(time, comuns, igual = false) {
+function avaliar(time, comuns, igual = false, meus = false) {
   const r = TIMES.map((t, i) => {
-    const b = batalha(time, t, igual ? null : comuns, igual ? null : COMUNS_META[i]);
+    const b = batalha(time, t, igual ? null : comuns, igual ? null : COMUNS_META[i], meus && !igual);
     return { i, saldo: b.eu - b.ele };
   });
   // vitória apertada conta menos que vitória folgada: a conta não é precisa a ponto de cravar quem leva
@@ -268,7 +271,18 @@ const guardarFicha = () => { try { localStorage.setItem('fichas', F.aval.texto);
 // pokemon do seu time marcados como NÃO shiny
 let comum = new Set();
 try { comum = new Set(JSON.parse(localStorage.getItem('comuns') || '[]').map(n => POR.get(n)).filter(Boolean)); } catch (e) {}
+// ---------- meus Pokémon salvos (vêm do Avaliador, ficam só neste navegador) ----------
+let salvos = [], emUso = {}; // emUso: espécie -> id do salvo que está no time
+try {
+  salvos = JSON.parse(localStorage.getItem('salvos') || '[]').filter(x => POR.has(x.n));
+  emUso = JSON.parse(localStorage.getItem('emUso') || '{}');
+} catch (e) {}
+const meuDe = p => salvos.find(x => x.id === emUso[p.n]);
+const idSalvo = (p, x) => [p.n, x.ivs.join('.'), x.q, x.pot, x.shiny ? 1 : 0, x.z].join('|');
+const guardarSalvos = () => { try { localStorage.setItem('salvos', JSON.stringify(salvos)); localStorage.setItem('emUso', JSON.stringify(emUso)); } catch (e) {} };
 const salvar = () => {
+  Object.keys(emUso).forEach(n => { if (!time.some(p => p && p.n === n)) delete emUso[n]; });
+  guardarSalvos();
   time.forEach(p => { if (p && !p.sh) comum.add(p); });
   comum.forEach(p => { if (!time.includes(p)) comum.delete(p); });
   try {
@@ -406,12 +420,12 @@ function vaga(i) {
   return `<div class="vaga cheia t-${slug(p.t[0])}"><span class="num-vaga">${i + 1}</span><button class="tirar" data-tira="${i}" aria-label="Tirar ${esc(p.n)}" title="Tirar">×</button>
     <button class="vaga-quem" data-p="${esc(p.n)}" data-s="${comum.has(p) ? 0 : 1}">${spr(p, 's96', !comum.has(p))}<b>${comum.has(p) ? '' : '✨ '}${esc(p.n)}</b></button>
     ${p.sh ? `<button class="btn peq shiny-troca ${comum.has(p) ? '' : 'on'}" data-shiny="${i}" aria-pressed="${!comum.has(p)}" title="Clique para alternar">${comum.has(p) ? 'Normal' : '✨ Shiny'}</button>` : '<button class="btn peq shiny-troca" disabled title="Não existe Shiny deste Pokémon no jogo">Sem Shiny</button>'}<div class="row centro">${icos(p)}</div>
-    <span class="vaga-det">${alcance(p)} · nota ${notaTxt(p, !comum.has(p))}</span>${p.p ? `<span class="badge ac vaga-det">${esc(p.p)}</span>` : ''}</div>`;
+    <span class="vaga-det">${alcance(p)} · ${meuDe(p) ? 'com os seus dados' : 'nota ' + notaTxt(p, !comum.has(p))}</span>${p.p ? `<span class="badge ac vaga-det">${esc(p.p)}</span>` : ''}</div>`;
 }
 let cacheTime = {};
 function avaliacao() {
-  const chave = cheios().map(p => p.n + (comum.has(p) ? '-' : '+')).join('|') + JSON.stringify([F.sort, F.regua]);
-  if (cacheTime.chave !== chave) cacheTime = { chave, a: avaliar(cheios(), comum, F.regua === 'igual'), trocas: null };
+  const chave = cheios().map(p => p.n + (comum.has(p) ? '-' : '+')).join('|') + JSON.stringify([F.sort, F.regua, emUso]);
+  if (cacheTime.chave !== chave) cacheTime = { chave, a: avaliar(cheios(), comum, F.regua === 'igual', true), trocas: null };
   return cacheTime;
 }
 const ehMega = p => p.n.startsWith('Mega ');
@@ -463,7 +477,7 @@ function blocoAnalise() {
   if (!c.length) return '';
   const { a } = avaliacao();
   const perde = a.r.filter(x => x.saldo < -0.02).sort((x, y) => x.saldo - y.saldo).slice(0, 8);
-  const amea = META.map(m => [m, Math.max(...c.map(p => duelo(p, m, F.regua !== 'igual' && comum.has(p))))]).filter(x => x[1] < 50)
+  const amea = META.map(m => [m, Math.max(...c.map(p => dueloDoTime(p, m)))]).filter(x => x[1] < 50)
     .sort((x, y) => (50 - y[1]) * USO.get(y[0]) - (50 - x[1]) * USO.get(x[0])).slice(0, 8);
   let html = `<div class="card"><h3>Ameaças que ninguém do time encara</h3><div class="minis">${amea.map(([m, v]) =>
       mini(m, `<span class="valor no" title="Melhor duelo do seu time contra ele (50 = empate)">${Math.round(v)}<small>${eqs(emTimes(m))}</small></span>`)).join('')
@@ -496,14 +510,14 @@ const fila = (t, i) => `<div class="equipe">${t.map(p => { const sh = !COMUNS_ME
 const entraNormal = (novo, sai) => !novo.sh || F.sort.shiny === 'nao' || (comum.has(sai) && !!sai.sh);
 // para cada vaga, testa os melhores que cabem nos filtros; mostra as 2 vagas que mais rendem, com 3 opções
 function calcularTrocas() {
-  const igual = F.regua === 'igual', base = avaliar(time, comum, igual).vit;
+  const igual = F.regua === 'igual', base = avaliar(time, comum, igual, true).vit;
   const fotos = new Set(cheios().map(p => p.i || p.n));
   const pool = poolSorteio().filter(p => !time.includes(p) && !fotos.has(p.i || p.n))
     .sort((a, b) => notaMeta(b) + 3 * (USO.get(b) || 0) - notaMeta(a) - 3 * (USO.get(a) || 0)).slice(0, 60);
   return VAGAS.map(i => {
     const ops = pool.map(p => {
       const t = time.slice(); t[i] = p;
-      return [p, avaliar(t, entraNormal(p, time[i]) ? new Set([...comum, p]) : comum, igual).vit];
+      return [p, avaliar(t, entraNormal(p, time[i]) ? new Set([...comum, p]) : comum, igual, true).vit];
     }).filter(o => o[1] > base + 0.5).sort((a, b) => b[1] - a[1]).slice(0, 3);
     return { i, ops };
   }).filter(g => g.ops.length).sort((a, b) => b.ops[0][1] - a.ops[0][1]).slice(0, 2);
@@ -522,6 +536,7 @@ function abaTime() {
   const f = F.time, c = cheios();
   return `<div id="tab-topo" class="stack"><div class="row entre"><h2>Meu time <span class="mut">${c.length}/5</span></h2>${c.length ? '<button class="btn" id="limpar">Limpar time</button>' : ''}</div>
       ${blocoSorteio()}
+      ${blocoSalvos()}
       <div class="tabuleiro">${VAGAS.map(vaga).join('')}</div>${blocoNota()}${blocoSugestoes()}</div>
     <div class="time-cols ${c.length ? '' : 'so-escolha'}">
       <section class="card" id="escolher"><h3>Escolha os Pokémon</h3>
@@ -723,15 +738,52 @@ const fisico = p => { const soma = c => p.m.filter(g => g[3] === c).reduce((s, g
 // pesos dos stats que a conta de luta enxerga
 const pesos = p => { const f = fisico(p); return [0.34, 0.33 * f, 0.165, 0.33 * (1 - f), 0.165, 0]; };
 const media = (p, n) => { const w = pesos(p); return w.reduce((s, x, i) => s + (x ? x * forcaStat(p, i, typeof n === 'function' ? n(i) : n) : 0), 0); };
+// quanto um nascimento bate e aguenta em relação ao de referência
+function fatoresDe(p, nasc) {
+  const k = i => forcaStat(p, i, nasc(i)) / forcaStat(p, i, REF), f = fisico(p);
+  return { atk: f * k(1) + (1 - f) * k(3), aguenta: k(0) * (k(2) + k(4)) / 2 };
+}
+const fatores = (p, x) => fatoresDe(p, i => ({ iv: x.ivs[i], q: x.q, p: x.pot }));
+// Z-Move vale 1800 de poder no PvP, recarga de 60 s
+const comZcache = new Map();
+function comZ(p, z) {
+  if (!z) return p;
+  const chave = p.n + '#Z' + z;
+  if (!comZcache.has(chave)) comZcache.set(chave, { ...p, n: chave, m: [...p.m, ['Z-Move', 1800, 60, p.s[1] >= p.s[3] ? 'F' : 'E', z]] });
+  return comZcache.get(chave);
+}
+// melhor duelo de alguém do time contra um Pokémon do meta, já com os dados do salvo
+function dueloDoTime(p, m) {
+  const meu = F.regua !== 'igual' && meuDe(p);
+  if (!meu) return duelo(p, m, F.regua !== 'igual' && comum.has(p));
+  const k = fatores(p, meu), sh = !comum.has(p), eu = comZ(p, meu.z);
+  const x = dano(eu, m) * k.atk * (sh ? 1 : COMUM_BATE) * (p.a > 1 && m.a === 1 ? 1.08 : 1);
+  const y = dano(m, eu) * (m.a > 1 && p.a === 1 ? 1.08 : 1) / (k.aguenta * (sh ? 1 : COMUM_AGUENTA));
+  return x + y ? 100 * x / (x + y) : 50;
+}
+// põe um salvo no time (ou troca o mesmo Pokémon pelos dados dele)
+function usarSalvo(x) {
+  const p = POR.get(x.n);
+  if (!time.includes(p) && !por(p)) return false;
+  emUso[p.n] = x.id;
+  if (x.shiny) comum.delete(p); else comum.add(p);
+  salvar(); return true;
+}
+function blocoSalvos() {
+  if (!salvos.length) return `<section class="card"><h3>Meus Pokémon salvos</h3><p class="mut">Nenhum ainda. No <button class="btn peq" data-aba="avaliador">Avaliador</button>, cole a ficha e clique em "Salvar este Pokémon". Aí a nota do time usa o IV, a qualidade e a potência dos seus.</p></section>`;
+  return `<section class="card"><div class="row entre"><h3>Meus Pokémon salvos (${salvos.length})</h3><button class="btn pri" id="usar-salvos">Utilizar Pokémon salvos</button></div>
+    <div class="salvos">${salvos.map((x, i) => { const p = POR.get(x.n), dentro = time.includes(p) && emUso[p.n] === x.id;
+      return `<div class="salvo ${dentro ? 'on' : ''}">${mini(p, '', x.shiny)}<span class="mut">P${x.pot} · Q ${num3(x.q)} · IV ${x.ivs.reduce((a, b) => a + b)}${x.z ? ' · Z ' + nomeTipo(x.z) : ''}</span>
+        <div class="row"><button class="btn peq" data-salvo="${i}" aria-pressed="${dentro}">${dentro ? '✓ No time' : 'Usar no time'}</button><button class="btn peq" data-esquece="${i}" aria-label="Apagar ${esc(p.n)} dos salvos">Apagar</button></div></div>`; }).join('')}</div>
+    <p class="mut">Ficam guardados só neste navegador. A conta considera todos no mesmo nível.</p></section>`;
+}
 // nota de um exemplar contra o meta (mesma escala da nota do site: 50 = empate)
 function notaExemplar(p, nasc, shiny, z) {
-  const k = i => forcaStat(p, i, nasc(i)) / forcaStat(p, i, REF);
-  const f = fisico(p);
+  const b = fatoresDe(p, nasc);
   const lend = ehLendario(p) ? 4 : 1;
-  const atk = (f * k(1) + (1 - f) * k(3)) * lend * (shiny ? 1 : COMUM_BATE);
-  const aguenta = k(0) * (k(2) + k(4)) / 2 * lend * lend * (shiny ? 1 : COMUM_AGUENTA);
-  // Z-Move vale 1800 de poder no PvP, recarga de 60 s
-  const eu = z ? { ...p, n: p.n + '#Z' + z, m: [...p.m, ['Z-Move', 1800, 60, p.s[1] >= p.s[3] ? 'F' : 'E', z]] } : p;
+  const atk = b.atk * lend * (shiny ? 1 : COMUM_BATE);
+  const aguenta = b.aguenta * lend * lend * (shiny ? 1 : COMUM_AGUENTA);
+  const eu = comZ(p, z);
   const duelos = META.map(m => {
     const x = dano(eu, m) * atk * (p.a > 1 && m.a === 1 ? 1.08 : 1);
     const y = dano(m, eu) * (m.a > 1 && p.a === 1 ? 1.08 : 1) / aguenta;
@@ -790,7 +842,7 @@ function blocoExemplar(x, i) {
       <div><h3>No meta</h3><p>${uso ? `Uso no topo: <b>${num(uso)}%</b> ${ANTES ? seta(uso, antes) : ''}` : 'Sem uso no topo nesta versão.'}</p>
         <p>${alto ? `De Diamante para cima: ${num(alto.pres)}% de presença e ${num(alto.win)}% de vitória (Shiny e normal juntos).` : 'Fora dos 100 mais usados de Diamante para cima.'}</p>
         <h3>O que fazer</h3>${dicas.length ? `<ul>${dicas.map(d => `<li>${d}</li>`).join('')}</ul>` : '<p>Está pronto: nada óbvio para melhorar.</p>'}
-        <p>${botaoTime(p)}</p></div></div>
+        <p><button class="btn pri" data-guarda="${i}" ${salvos.some(y => y.id === idSalvo(p, x)) ? 'disabled' : ''}>${salvos.some(y => y.id === idSalvo(p, x)) ? '✓ Salvo' : 'Salvar este Pokémon'}</button> <button class="btn" data-aba="time">Ir para Meu time</button></p></div></div>
     <div class="ex-cols">${lado('Bom contra', duelos.filter(d => d[1] >= 50).slice(0, 6), 'ok')}${lado('Fraco contra', duelos.filter(d => d[1] < 50).slice(-6).reverse(), 'no')}</div>
     <label class="row mut">Ainda vai evoluir? Avaliar o mesmo nascimento como <input class="input campo" list="especies" data-como-campo="${i}" placeholder="nome da evolução" autocomplete="off"></label>
   </article>`;
@@ -971,7 +1023,7 @@ document.addEventListener('click', e => {
   else if (d.seg) { const [a, k] = d.seg.split('.'); if (a === 'regua') F.regua = d.v; else F[a][k] = d.v; desenhar(); }
   else if (el.id === 'sortear') {
     const novo = sortearTime();
-    time = novo.slice(); comum = new Set(novo.filter(p => F.sort.shiny === 'nao' || !p.sh));
+    emUso = {}; time = novo.slice(); comum = new Set(novo.filter(p => F.sort.shiny === 'nao' || !p.sh));
     // contra shiny, time sem shiny dá quase zero: compara em pé de igualdade
     F.regua = F.sort.shiny === 'nao' ? 'igual' : 'meta';
     salvar(); desenhar();
@@ -982,6 +1034,26 @@ document.addEventListener('click', e => {
   else if (d.abre) { F.tier.abertos[d.abre] = true; desenhar(); }
   else if (d.vergaleria !== undefined) { Object.assign(F.gal, novoFiltro(), { tipos: d.vergaleria ? [d.vergaleria] : F.tier.tipos.slice(), passiva: false, mega: false, n: 60 }); irPara('pokemon'); }
   else if (d.verpassiva) { F.passivas.abertas[d.verpassiva] = !F.passivas.abertas[d.verpassiva]; desenhar(); }
+  else if (d.guarda !== undefined) {
+    const x = lerFichas(F.aval.texto)[+d.guarda], p = POR.get(F.aval.como[d.guarda]) || x.p;
+    salvos.push({ id: idSalvo(p, x), n: p.n, ivs: x.ivs, q: x.q, pot: x.pot, shiny: x.shiny && !!p.sh, z: x.z }); guardarSalvos(); desenhar();
+    aviso(`${esc(p.n)} salvo (${salvos.length}). <button class="btn peq" data-aba="time">Ver meu time</button>`);
+  }
+  else if (d.salvo !== undefined) {
+    const x = salvos[+d.salvo], p = POR.get(x.n);
+    if (time.includes(p) && emUso[p.n] === x.id) { time[time.indexOf(p)] = null; salvar(); desenhar(); }
+    else if (usarSalvo(x)) desenhar();
+    else aviso('Time cheio: remova alguém.');
+  }
+  else if (d.esquece !== undefined) { const x = salvos[+d.esquece]; salvos.splice(+d.esquece, 1); if (emUso[x.n] === x.id) delete emUso[x.n]; guardarSalvos(); desenhar(); }
+  else if (el.id === 'usar-salvos') {
+    if (cheios().length && !confirm('Substituir o seu time pelos salvos?')) return;
+    // um por espécie; com mais de 5, entram os de melhor nota
+    const nota = x => notaExemplar(POR.get(x.n), i => ({ iv: x.ivs[i], q: x.q, p: x.pot }), x.shiny, x.z).nota;
+    const vistos = new Set(), melhores = salvos.map(x => [x, nota(x)]).sort((a, b) => b[1] - a[1]).map(a => a[0]).filter(x => !vistos.has(x.n) && vistos.add(x.n)).slice(0, 5);
+    time = []; emUso = {}; comum = new Set(); F.regua = 'meta'; melhores.forEach(usarSalvo); salvar(); desenhar();
+    aviso(`${melhores.length} salvos no time.${melhores.length < 5 ? ` Faltam ${5 - melhores.length} para a nota.` : ''}`);
+  }
   else if (el.id === 'avaliar') { F.aval.feito = true; F.aval.como = {}; guardarFicha(); desenhar(); }
   else if (el.id === 'exemplo') { Object.assign(F.aval, { texto: EXEMPLO, feito: true, como: {} }); desenhar(); }
   else if (el.id === 'apagar') { Object.assign(F.aval, { texto: '', feito: false, como: {} }); guardarFicha(); desenhar(); }
@@ -997,7 +1069,7 @@ document.addEventListener('click', e => {
   else if (d.tira !== undefined) { time[+d.tira] = null; salvar(); desenhar(); }
   else if (d.usa !== undefined) {
     if (cheios().length && !confirm('Substituir o seu time por essa equipe?')) return;
-    time = TIMES[+d.usa].slice(); comum = new Set(COMUNS_META[+d.usa]); salvar(); irPara('time');
+    emUso = {}; time = TIMES[+d.usa].slice(); comum = new Set(COMUNS_META[+d.usa]); salvar(); irPara('time');
   }
   else if (el.id === 'limpar') { if (confirm('Limpar o time?')) { time = []; salvar(); desenhar(); } }
   else if (d.escolher) $('#escolher').scrollIntoView({ behavior: 'smooth' });
