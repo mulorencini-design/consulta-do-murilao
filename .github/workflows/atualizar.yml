@@ -1,0 +1,27 @@
+# Vai em .github/workflows/atualizar.yml do repositório: atualiza o hub a cada 2 dias, sem computador ligado.
+name: Atualizar meta
+on:
+  schedule:
+    - cron: "0 12 */2 * *"   # 9h de Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fonte/coletar.py
+      - run: python3 fonte/gerar.py && cp publicar/index.html index.html
+      - run: |
+          git config user.name "atualizador"
+          git config user.email "atualizador@users.noreply.github.com"
+          git add index.html dados
+          if git diff --cached --quiet; then echo "nada mudou"; exit 0; fi
+          git commit -m "Atualiza meta do PvP"
+          git push
+          # push feito pelo próprio Actions não dispara o GitHub Pages: pede a publicação
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
