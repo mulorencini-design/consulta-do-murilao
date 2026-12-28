@@ -261,7 +261,10 @@ const F = {
   // sorteio: os mesmos filtros valem para as sugestões de troca
   sort: { tipos: [], mega: '', shiny: 'sim', nivel: 'forte', passiva: false, lend: false },
   regua: 'meta',
+  aval: { texto: '', feito: false, como: {} },
 };
+try { F.aval.texto = localStorage.getItem('fichas') || ''; F.aval.feito = !!F.aval.texto; } catch (e) {}
+const guardarFicha = () => { try { localStorage.setItem('fichas', F.aval.texto); } catch (e) {} };
 // pokemon do seu time marcados como NÃO shiny
 let comum = new Set();
 try { comum = new Set(JSON.parse(localStorage.getItem('comuns') || '[]').map(n => POR.get(n)).filter(Boolean)); } catch (e) {}
@@ -652,15 +655,173 @@ function ficha(p) {
   <div class="ficha-sec">${golpes.length ? `<details><summary class="btn">Ver os ${golpes.length} golpes</summary><div class="wrap"><table class="tabela"><thead><tr><th>Golpe</th><th>Tipo</th><th class="dir">Poder</th><th class="dir">Recarga</th><th>Categoria</th></tr></thead><tbody>${golpes.map(g => `<tr><td>${esc(g[0])}</td><td>${ico(g[4])}</td><td class="dir">${g[1]}</td><td class="dir">${String(g[2]).replace('.', ',')} s</td><td>${g[3] === 'F' ? 'Físico' : 'Especial'}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="mut">Sem golpes cadastrados.</p>'}</div>`;
 }
 
+// ---------- avaliador: a pessoa cola a ficha ("Copiar p/ ChatGPT") e vê onde ela fica no meta ----------
+// nascimento de referência para os dois lados da conta (suposição: um bom nascimento, sem Potência)
+const REF = { iv: 24, q: 1.5, p: 1 };
+const MEDIO = { iv: 16.5, q: 1.15, p: 1 };
+const MAXIMO = { iv: 32, q: 1.8, p: 1 };
+const POT = [1, 1, 1.05, 1.1, 1.25, 2];
+const EXPQ = [0.95, 0.8, 0.8, 0.8, 0.8, 0.95]; // HP e SPD usam 0,95
+const STATS = ['HP', 'Ataque', 'Defesa', 'Atq. Esp.', 'Def. Esp.', 'Veloc.'];
+const POR_NOME = new Map(E.map(p => [semAcento(p.n), p]));
+const EXEMPLO = `# Mega Garchomp — ficha do PokeIdle (exemplo inventado)
+
+## O pokemon
+- Espécie: Mega Garchomp (#445) — DRAGON/GROUND
+- Shiny: sim
+- Nível: 900
+- Potência: P2
+- Qualidade: 1.42
+- IV somado: 120 de 192
+- Nota da Calculadora: 6.20 de 10 (Poderoso)
+
+## Stats
+| Stat | Base da espécie | IV (1–32) | Stat atual |
+|---|---|---|---|
+| HP | 108 | 24 | 0 |
+| ATK | 170 | 28 | 0 |
+| DEF | 115 | 17 | 0 |
+| SP.ATK | 120 | 12 | 0 |
+| SP.DEF | 95 | 9 | 0 |
+| SPD | 92 | 30 | 0 |
+
+## TMs e Z-Move
+- Z-Move: nenhum (sem TM elemental)
+- TM AoE: não`;
+
+const decimal = s => parseFloat(String(s).replace(',', '.'));
+function lerFicha(t) {
+  t = t.replace(/\*\*/g, '');
+  const pega = re => (t.match(re) || [])[1];
+  const nome = (pega(/Esp[eé]cie\s*:\s*([^\n(—]+)/i) || '').trim().replace(/^(✨\s*)?(Shiny\s+)?/i, '');
+  const p = POR_NOME.get(semAcento(nome));
+  const ivs = [/HP/, /ATK/, /DEF/, /SP\.?\s?ATK/, /SP\.?\s?DEF/, /SPD/].map(re =>
+    +pega(new RegExp('^\\s*\\|\\s*' + re.source + '\\s*\\|\\s*\\d+\\s*\\|\\s*(\\d+)\\s*\\|', 'im')));
+  const q = decimal(pega(/Qualidade\s*:\s*([\d.,]+)/i));
+  const pot = +pega(/Pot[eê]ncia\s*:\s*P?\s*([1-5])/i);
+  const nivel = +(pega(/N[ií]vel\s*:\s*([\d.]+)/i) || '').replace(/\./g, '');
+  const faltam = [];
+  if (!nome) faltam.push('espécie');
+  if (ivs.some(v => !(v >= 1 && v <= 32))) faltam.push('IV dos 6 stats');
+  if (!(q >= 0.8 && q <= 1.8)) faltam.push('qualidade');
+  if (!pot) faltam.push('potência');
+  if (!nivel) faltam.push('nível');
+  const z = (pega(/Z-Move\s*:\s*([^\n]+)/i) || '').toUpperCase();
+  return {
+    nome, p, ivs, q, pot, nivel, faltam,
+    shiny: /Shiny\s*:\s*sim/i.test(t),
+    nota: decimal(pega(/Nota[^:\n]*:\s*([\d.,]+)\s*de\s*10/i)),
+    z: /^\s*NENHUM/.test(z) ? '' : TIPOS.find(x => z.includes(x)) || '',
+  };
+}
+const lerFichas = texto => texto.split(/(?=^#[^\n#]*ficha do PokeIdle)/im).filter(t => /Esp[eé]cie\s*:/i.test(t)).slice(0, 10).map(lerFicha);
+
+// força de um stat (sem o nível): (base + 2×IV) × qualidade^expoente × potência
+const forcaStat = (p, i, n) => (p.s[i] + 2 * n.iv) * Math.pow(n.q, EXPQ[i]) * POT[n.p];
+// quanto de cada ataque a espécie usa (0 = só especial, 1 = só físico)
+const fisico = p => { const soma = c => p.m.filter(g => g[3] === c).reduce((s, g) => s + g[1], 0); const f = soma('F'), e = soma('E'); return f + e ? f / (f + e) : 0.5; };
+// pesos dos stats que a conta de luta enxerga
+const pesos = p => { const f = fisico(p); return [0.34, 0.33 * f, 0.165, 0.33 * (1 - f), 0.165, 0]; };
+const media = (p, n) => { const w = pesos(p); return w.reduce((s, x, i) => s + (x ? x * forcaStat(p, i, typeof n === 'function' ? n(i) : n) : 0), 0); };
+// nota de um exemplar contra o meta (mesma escala da nota do site: 50 = empate)
+function notaExemplar(p, nasc, shiny, z) {
+  const k = i => forcaStat(p, i, nasc(i)) / forcaStat(p, i, REF);
+  const f = fisico(p);
+  const lend = ehLendario(p) ? 4 : 1;
+  const atk = (f * k(1) + (1 - f) * k(3)) * lend * (shiny ? 1 : COMUM_BATE);
+  const aguenta = k(0) * (k(2) + k(4)) / 2 * lend * lend * (shiny ? 1 : COMUM_AGUENTA);
+  // Z-Move vale 1800 de poder no PvP, recarga de 60 s
+  const eu = z ? { ...p, n: p.n + '#Z' + z, m: [...p.m, ['Z-Move', 1800, 60, p.s[1] >= p.s[3] ? 'F' : 'E', z]] } : p;
+  const duelos = META.map(m => {
+    const x = dano(eu, m) * atk * (p.a > 1 && m.a === 1 ? 1.08 : 1);
+    const y = dano(m, eu) * (m.a > 1 && p.a === 1 ? 1.08 : 1) / aguenta;
+    return [m, x + y ? 100 * x / (x + y) : 50];
+  });
+  return { nota: duelos.reduce((s, [m, v]) => s + v * USO.get(m), 0) / SLOTS, duelos };
+}
+const usoDe = (p, shiny) => AGORA.uso[p.n + '|' + (shiny ? 1 : 0)] || 0;
+const faixaReal = v => v ? FAIXAS_REAIS.find(([, min]) => v >= min)[0] : '';
+const nivelPvp = n => n <= 150 ? n : Math.round(150 * Math.pow(n / 150, 0.45));
+// formas Mega da mesma espécie
+const megasDe = p => E.filter(m => m.n === 'Mega ' + p.n || m.n === `Mega ${p.n} X` || m.n === `Mega ${p.n} Y` || m.n === `Mega ${p.n} Z`);
+
+function blocoExemplar(x, i) {
+  if (x.nome && !x.p) return `<div class="card"><h3>${esc(x.nome)}</h3><p class="no">Não achei essa espécie na Pokedex do hub.</p></div>`;
+  if (x.faltam.length) return `<div class="card"><h3>${esc(x.nome || 'Ficha ' + (i + 1))}</h3><p class="no">A ficha veio incompleta, falta: ${x.faltam.join(', ')}. Copie de novo pelo botão "Copiar p/ ChatGPT".</p></div>`;
+  const p = POR.get(F.aval.como[i]) || x.p, outra = p !== x.p;
+  if (!p.m.length) return `<div class="card"><h3>${esc(p.n)}</h3><p class="no">Sem golpes cadastrados, não dá para avaliar.</p></div>`;
+  const shiny = x.shiny, seu = j => ({ iv: x.ivs[j], q: x.q, p: x.pot });
+  const meu = notaExemplar(p, seu, shiny, x.z);
+  const med = notaExemplar(p, () => MEDIO, shiny, '').nota, max = notaExemplar(p, () => MAXIMO, shiny, '').nota;
+  const vsMedio = Math.round((media(p, seu) / media(p, MEDIO) - 1) * 100);
+  const uso = usoDe(p, shiny), antes = ANTES ? ANTES.uso[p.n + '|' + (shiny ? 1 : 0)] || 0 : 0;
+  const usoShiny = !shiny && p.sh ? usoDe(p, true) : 0;
+  const faixa = faixaReal(uso), alto = ALTO.get(p.n);
+  const exemplar = x.pot >= 4 || vsMedio >= 30 ? 'um exemplar excelente' : vsMedio >= 15 ? 'um exemplar bom' : vsMedio >= -5 ? 'um exemplar comum' : 'um exemplar fraco';
+  const [titulo, cls] = uso >= 12 && meu.nota >= 45 ? ['Está no meta', 'bom']
+    : uso >= 2 && meu.nota >= 45 ? ['Entra no meta', 'bom']
+    : meu.nota >= 50 ? ['Forte nos duelos, pouco usado', 'medio']
+    : uso >= 6 || meu.nota >= 40 ? ['Dá para usar, com ressalvas', 'medio']
+    : ['Fora do meta', 'ruim'];
+  const esp = uso ? `está em <b>${num(uso)}%</b> das equipes do topo (faixa ${faixa})`
+    : usoShiny ? `só aparece no topo na versão Shiny (${num(usoShiny)}%), não na normal`
+    : 'não aparece nas equipes do topo nesta coleta';
+  const w = pesos(p);
+  const dicas = [];
+  if (bst(p) < 420) dicas.push('Parece uma forma que ainda evolui. Escreva o nome da evolução no campo abaixo para ver como fica.');
+  megasDe(p).forEach(m => dicas.push(`Tem <b>${esc(m.n)}</b>: ${usoDe(m, shiny) ? num(usoDe(m, shiny)) + '% das equipes do topo' : 'pouco ou nada usada no topo'}. <button class="btn peq" data-como="${i}" data-para="${esc(m.n)}">Avaliar como ${esc(m.n)}</button>`));
+  if (!shiny && p.sh) dicas.push('O topo é quase todo Shiny (status ×3). Contra eles, a versão normal sofre muito.');
+  if (!x.z) dicas.push('Sem Z-Move. No PvP ele bate com 1800 de poder: vale aplicar se for usar este Pokémon.');
+  if (x.nivel < 1000) dicas.push(`Subir de nível ajuda, com retorno menor acima de 150: cada vez que dobra, ele conta cerca de 37% a mais.`);
+  const fraco = [1, 3, 0, 2, 4].filter(j => w[j] >= 0.16 && x.ivs[j] <= 10).map(j => `${STATS[j]} (${x.ivs[j]})`);
+  if (fraco.length) dicas.push(`IV baixo em stat que importa: ${fraco.join(', ')}. IV não muda; se capturar outro melhor, troque.`);
+  const duelos = meu.duelos.filter(d => d[0] !== p).sort((a, b) => b[1] - a[1]);
+  const lado = (t, l, c) => `<div><h3>${t}</h3><div class="minis">${l.map(([m, v]) => mini(m, `<span class="valor ${c}">${Math.round(v)}</span>`)).join('') || '<p class="mut">Ninguém do meta.</p>'}</div></div>`;
+  return `<article class="card exemplar">
+    <div class="ex-topo t-${slug(p.t[0])}">${spr(p, 's96', shiny)}<div class="stack" style="gap:6px">
+      <h2>${shiny ? '✨ ' : ''}${esc(p.n)}</h2><div class="tipos">${p.t.map(chip).join('')}</div>
+      <p><span class="veredito ${cls}">${titulo}</span></p>
+      <p>A espécie ${esp}, e o seu é ${exemplar}.${outra ? ` <b>Simulando a evolução</b> do seu ${esc(x.p.n)}. <button class="btn peq" data-como="${i}" data-para="">Voltar</button>` : ''}</p></div>
+      <div class="medidor ${cls}" style="--v:${meu.nota.toFixed(0)}" title="Nota estimada contra o meta (50 = empate)"><b>${meu.nota.toFixed(0)}</b><span>de 100</span></div></div>
+    <div class="stat-tiles">${[[x.nota >= 0 ? x.nota.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '—', 'nota do jogo (0 a 10)'], [(vsMedio > 0 ? '+' : '') + vsMedio + '%', 'força contra uma captura média'], [med.toFixed(0) + ' → ' + max.toFixed(0), 'nota de um médio → nascimento máximo'], [nivelPvp(x.nivel), `nível que conta no PvP (é ${x.nivel.toLocaleString('pt-BR')})`]].map(([n, r]) => `<div class="stat-tile"><b>${n}</b><span>${r}</span></div>`).join('')}</div>
+    <div class="ex-cols"><div><h3>Nascimento</h3><p>Qualidade <b>${num3(x.q)}</b> de 1,8 · Potência <b>P${x.pot}</b> · IV <b>${x.ivs.reduce((a, b) => a + b)}</b> de 192${x.z ? ' · Z-Move ' + nomeTipo(x.z) : ''}</p>
+        ${x.ivs.map((v, j) => `<div class="stat ${v >= 24 ? 'alto' : v <= 10 ? 'baixo' : ''}" style="--v:${v / 32 * 100}%"><span>${STATS[j]}${w[j] >= 0.16 ? ' ★' : ''}</span><b>${v}</b><i></i></div>`).join('')}
+        <p class="mut">IV de cada stat (máximo 32). ★ = pesa na luta para esta espécie.</p></div>
+      <div><h3>No meta</h3><p>${uso ? `Uso no topo: <b>${num(uso)}%</b> ${ANTES ? seta(uso, antes) : ''}` : 'Sem uso no topo nesta versão.'}</p>
+        <p>${alto ? `De Diamante para cima: ${num(alto.pres)}% de presença e ${num(alto.win)}% de vitória (Shiny e normal juntos).` : 'Fora dos 100 mais usados de Diamante para cima.'}</p>
+        <h3>O que fazer</h3>${dicas.length ? `<ul>${dicas.map(d => `<li>${d}</li>`).join('')}</ul>` : '<p>Está pronto: nada óbvio para melhorar.</p>'}
+        <p>${botaoTime(p)}</p></div></div>
+    <div class="ex-cols">${lado('Bom contra', duelos.filter(d => d[1] >= 50).slice(0, 6), 'ok')}${lado('Fraco contra', duelos.filter(d => d[1] < 50).slice(-6).reverse(), 'no')}</div>
+    <label class="row mut">Ainda vai evoluir? Avaliar o mesmo nascimento como <input class="input campo" list="especies" data-como-campo="${i}" placeholder="nome da evolução" autocomplete="off"></label>
+  </article>`;
+}
+const num3 = x => x.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+function resultadoAval() {
+  if (!F.aval.texto.trim()) return vazio('Cole a ficha acima e clique em Avaliar.');
+  const fichas = lerFichas(F.aval.texto);
+  if (!fichas.length) return vazio('Não reconheci a ficha. No jogo, abra o Pokémon e use o botão "Copiar p/ ChatGPT".');
+  return fichas.map(blocoExemplar).join('');
+}
+function abaAvaliador() {
+  return `<div class="card"><h2>Avaliar meu Pokémon</h2>
+    <p class="mut">No jogo, abra o Pokémon (na Coleção, o botão "i"), clique em <b>Copiar p/ ChatGPT</b> e cole aqui. Pode colar várias fichas, uma embaixo da outra. Nada é enviado: a conta roda no seu navegador.</p>
+    <textarea id="fichatxt" class="input ficha-txt" rows="8" placeholder="Cole a ficha aqui" aria-label="Ficha do Pokémon">${esc(F.aval.texto)}</textarea>
+    <div class="row"><button class="btn pri" id="avaliar">Avaliar</button><button class="btn" id="exemplo">Ver um exemplo</button>${F.aval.texto ? '<button class="btn" id="apagar">Limpar</button>' : ''}</div></div>
+    <datalist id="especies">${E.map(p => `<option value="${esc(p.n)}">`).join('')}</datalist>
+    <div id="avalres" class="stack">${F.aval.feito ? resultadoAval() : ''}</div>
+    <p class="mut rodape">A nota é uma estimativa (50 = empate contra o top 100), comparando com adversários de bom nascimento (IV 24, qualidade 1,5, P1) no mesmo nível. O uso no topo é dado real do Tracker.</p>`;
+}
+
 // ---------- navegação (hash), modais e desenho ----------
 const ICONES = {
   pokemon: ['Pokémon', '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'],
   tiers: ['Tier list', '<path d="M4 6h16M4 12h11M4 18h6"/>'],
   meta: ['Meta', '<path d="M5 20v-8M12 20V4M19 20v-5"/>'],
   time: ['Meu time', '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/>'],
+  avaliador: ['Avaliador', '<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 14l2.5 2.5 4.5-5"/>'],
   passivas: ['Passivas', '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
 };
-const ABAS = { pokemon: abaPokemon, tiers: abaTiers, meta: abaMeta, time: abaTime, passivas: abaPassivas };
+const ABAS = { pokemon: abaPokemon, tiers: abaTiers, meta: abaMeta, time: abaTime, avaliador: abaAvaliador, passivas: abaPassivas };
 let aba = 'pokemon', aberta = null, empilhada = false, verShiny = true;
 
 function desenharAbas() {
@@ -821,6 +982,10 @@ document.addEventListener('click', e => {
   else if (d.abre) { F.tier.abertos[d.abre] = true; desenhar(); }
   else if (d.vergaleria !== undefined) { Object.assign(F.gal, novoFiltro(), { tipos: d.vergaleria ? [d.vergaleria] : F.tier.tipos.slice(), passiva: false, mega: false, n: 60 }); irPara('pokemon'); }
   else if (d.verpassiva) { F.passivas.abertas[d.verpassiva] = !F.passivas.abertas[d.verpassiva]; desenhar(); }
+  else if (el.id === 'avaliar') { F.aval.feito = true; F.aval.como = {}; guardarFicha(); desenhar(); }
+  else if (el.id === 'exemplo') { Object.assign(F.aval, { texto: EXEMPLO, feito: true, como: {} }); desenhar(); }
+  else if (el.id === 'apagar') { Object.assign(F.aval, { texto: '', feito: false, como: {} }); guardarFicha(); desenhar(); }
+  else if (d.como !== undefined) { F.aval.como[d.como] = d.para; desenhar(); }
   else if (el.id === 'vertodos') { F.meta.todos = !F.meta.todos; desenhar(); }
   else if (d.escolhe) {
     const p = POR.get(d.escolhe), i = time.indexOf(p);
@@ -854,12 +1019,14 @@ function desenharMantendo(el) {
 }
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.id === 'galq') { F.gal.q = el.value.trim(); F.gal.n = 60; busca.value = el.value; resultado(); }
+  if (el.id === 'fichatxt') { F.aval.texto = el.value; F.aval.feito = false; guardarFicha(); $('#avalres').innerHTML = ''; }
+  else if (el.id === 'galq') { F.gal.q = el.value.trim(); F.gal.n = 60; busca.value = el.value; resultado(); }
   else if (el.id === 'timeq') { F.time.q = el.value.trim(); F.time.n = 40; resultado(); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.id === 'ordem') { F.gal.ordem = el.value; F.gal.n = 60; resultado(); }
+  if (el.dataset.comoCampo !== undefined) { const p = POR_NOME.get(semAcento(el.value.trim())); if (p) { F.aval.como[el.dataset.comoCampo] = p.n; desenhar(); } }
+  else if (el.id === 'ordem') { F.gal.ordem = el.value; F.gal.n = 60; resultado(); }
   else if (el.dataset.marca) { const [a, k] = el.dataset.marca.split('.'); F[a][k] = el.checked; desenhar(); }
 });
 addEventListener('scroll', verBarra, { passive: true });

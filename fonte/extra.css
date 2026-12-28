@@ -141,9 +141,9 @@ button.vaga{background:none;cursor:pointer}
 body:has(#barra:not([hidden])) main{padding-bottom:96px}
 
 @media(max-width:560px){
-  /* as 5 abas cabem na tela, ícone em cima do nome */
-  .nav .abas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
-  .aba{position:relative;flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:11px}
+  /* as 6 abas cabem na tela, ícone em cima do nome */
+  .nav .abas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}
+  .aba{position:relative;flex-direction:column;justify-content:center;gap:3px;padding:6px 0;font-size:10px}
   .aba .badge{position:absolute;top:0;right:2px;padding:0 4px;font-size:9px}
   .pokes,.pokes.compactos{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
   .tier .pokes{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
@@ -188,3 +188,14 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .var.sobe{color:#2fbf71}.var.cai{color:#ef5b5b}
 .alto{display:grid;gap:4px}
 .alto-linha{display:grid;grid-template-columns:28px 32px 1fr 56px 76px 56px;gap:8px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid rgba(127,127,127,.2);padding:4px 0;color:inherit;font:inherit;cursor:pointer}
+
+/* avaliador */
+.ficha-txt{width:100%;min-height:160px;resize:vertical;margin:var(--s-3) 0;font:12px/1.5 var(--f-mono)}
+.exemplar{display:flex;flex-direction:column;gap:var(--s-4)}
+.ex-topo{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s-4);align-items:center}
+.ex-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-5)}
+.ex-cols ul{margin:0 0 var(--s-3);padding-left:18px}
+.ex-cols li{margin-bottom:6px}
+.veredito{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid currentColor;font-weight:800}
+.veredito.bom{color:#4fd07c}.veredito.medio{color:#f0b64a}.veredito.ruim{color:#ff6b7d}
+@media (max-width:640px){.ex-cols{grid-template-columns:1fr}.ex-topo{grid-template-columns:auto 1fr}.ex-topo .medidor{grid-column:1/-1;justify-self:center}}
