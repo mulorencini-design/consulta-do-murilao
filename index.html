@@ -476,6 +476,16 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .elos .pos{color:var(--mut)}
 @media (max-width:800px){.elos table{font-size:12px}.elos th,.elos td{padding:5px 4px}.elos .pos,.elos .outra{display:none}}
 .dupla{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--ln-2);border-radius:999px}
+.regioes{flex-wrap:wrap}
+.cacas{display:flex;flex-direction:column;gap:4px}
+.caca{display:grid;grid-template-columns:32px minmax(0,1fr) 76px 68px 68px 90px;align-items:center;gap:10px;text-align:left;background:none;border:1px solid var(--ln-2);border-radius:var(--r-2);padding:6px 10px;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.caca.melhor{border-color:var(--pri,#f6c84b);background:rgba(246,200,75,.08)}
+.caca .quem{display:flex;flex-direction:column;min-width:0}
+.caca .nv{font-family:var(--f-mono);color:var(--mut)}
+.caca .ok{color:#4fd07c}.caca .no{color:#ff6b7d}
+.caca .vel{height:6px;border-radius:9px;background:var(--ln-2);overflow:hidden}
+.caca .vel i{display:block;height:100%;width:var(--v);background:#4fd07c}
+@media (max-width:640px){.caca{display:flex;flex-wrap:wrap;row-gap:4px}.caca .quem{flex:1 1 calc(100% - 140px)}.caca .bt{margin-left:42px}.caca .vel{display:none}}
 
 </style>
 </head>
@@ -1159,6 +1169,36 @@ function botaoTime(p) {
   if (cheios().length === 5) return '<button class="btn" disabled>Time cheio</button>';
   return `<button class="btn pri" data-poe="${esc(p.n)}">Pôr no meu time</button>`;
 }
+// ---------- rota de farm: cada espécie tem uma caça, e o nível dela diz a região do Mapa ----------
+const REGIOES = [['Kanto', 1], ['Outland', 150], ['Johto', 200], ['Hoenn', 500], ['Sinnoh', 1000], ['Unova', 5000], ['Kalos', 10000], ['Alola', 25000], ['Galar', 40000], ['Paldea', 75000]];
+const regiaoDe = x => x.d > 2000 && x.d < 3000 ? 'Outland' : [...REGIOES].reverse().find(([n, min]) => n !== 'Outland' && +x.h >= min)[0];
+let _cacas;
+function cacas() {
+  if (!_cacas) {
+    _cacas = new Map(REGIOES.map(([n]) => [n, []]));
+    E.filter(x => +x.h && x.m.length && x.c !== 'boss' && x.c !== 'arena_mistica').forEach(x => _cacas.get(regiaoDe(x)).push(x));
+  }
+  return _cacas;
+}
+let regiaoFarm = 'Kanto';
+function rotaFarm(p) {
+  if (!p.m.length) return '';
+  const meus = [...new Set(p.m.map(g => g[4]))];
+  const lista = (cacas().get(regiaoFarm) || []).map(x => ({ x, v: dano(p, x), bate: Math.max(...meus.map(t => mult(t, x.t))), leva: Math.max(...x.t.map(t => mult(t, p.t))) }))
+    .filter(a => a.v > 0).sort((a, b) => b.v - a.v);
+  const topo = lista.length ? lista[0].v : 0;
+  // melhor caça: a de nível mais alto entre as que ele mata quase tão rápido quanto a mais rápida, sem apanhar forte
+  const boas = lista.filter(a => a.v >= topo * 0.6);
+  const melhor = [...(boas.filter(a => a.leva <= 1).length ? boas.filter(a => a.leva <= 1) : boas)].sort((a, b) => +b.x.h - +a.x.h || b.v - a.v)[0];
+  const linha = a => `<button class="caca${a === melhor ? ' melhor' : ''}" data-p="${esc(a.x.n)}" data-s="0">${spr(a.x, 's32')}<span class="quem"><b>${esc(a.x.n)}</b><span class="tipos">${icos(a.x)}</span></span>
+    <span class="nv">Nv ${(+a.x.h).toLocaleString('pt-BR')}</span><span class="bt ${a.bate > 1 ? 'ok' : a.bate < 1 ? 'no' : 'mut'}">bate ${fmt(a.bate)}</span><span class="${a.leva < 1 ? 'ok' : a.leva > 1 ? 'no' : 'mut'}">leva ${fmt(a.leva)}</span>
+    <span class="vel" title="Rapidez para derrubar, comparada com a caça mais rápida da região"><i style="--v:${a.v / topo * 100}%"></i></span></button>`;
+  return `<div class="ficha-sec"><h3>Rota de farm</h3>
+    <div class="seg regioes">${REGIOES.map(([n, min]) => `<button class="${n === regiaoFarm ? 'on' : ''}" data-regiao="${n}">${n}<small>nv ${min.toLocaleString('pt-BR')}</small></button>`).join('')}</div>
+    ${melhor ? `<p>Melhor caça em ${regiaoFarm}: <b>${esc(melhor.x.n)}</b> (nível ${(+melhor.x.h).toLocaleString('pt-BR')}). Abaixo, as que ele derruba mais rápido.</p>
+    <div class="cacas">${[...new Set([melhor, ...lista.slice(0, 10)])].map(linha).join('')}</div>` : '<p class="mut">Ele não consegue bater em nenhuma caça desta região.</p>'}
+    <p class="mut">Estimativa pela força dos golpes e pelos tipos, contra o selvagem de status base. Não conta o seu nível, o TM AoE nem o Dia Sazonal; compare no Hunt Analyser do jogo.</p></div>`;
+}
 function ficha(p) {
   const sh = verShiny && !!p.sh;
   const duelos = META.filter(m => m !== p).map(m => [m, duelo(p, m)]).sort((a, b) => b[1] - a[1]);
@@ -1198,6 +1238,7 @@ function ficha(p) {
       <h3 class="sub">Passiva</h3><p>${p.p ? `<b>${esc(p.p)}</b>: ${efeito(p.p) ? efeito(p.p)[3] : ''}` : 'Sem passiva'}</p>
       <h3 class="sub">No meta</h3><p>Usado em <b>${emTimes(p)}</b> das ${TIMES.length} equipes.${usos.length ? ` ${usos.filter(x => x[1]).length} de ${usos.length} são shiny.` : ''}${ALTO.has(p.n) ? ` De Diamante para cima: ${num(ALTO.get(p.n).pres)}% de presença e ${num(ALTO.get(p.n).win)}% de vitória nesta semana.` : ''}</p>
       <h3 class="sub">Como conseguir</h3><p>${esc(CAPTURA[p.c] || p.c.replace('_', ' '))}${p.h ? ` · hunt nível ${Number(p.h).toLocaleString('pt-BR')}` : ''}</p></div></div>
+  ${rotaFarm(p)}
   <div class="ficha-sec">${golpes.length ? `<details><summary class="btn">Ver os ${golpes.length} golpes</summary><div class="wrap"><table class="tabela"><thead><tr><th>Golpe</th><th>Tipo</th><th class="dir">Poder</th><th class="dir">Recarga</th><th>Categoria</th></tr></thead><tbody>${golpes.map(g => `<tr><td>${esc(g[0])}</td><td>${ico(g[4])}</td><td class="dir">${g[1]}</td><td class="dir">${String(g[2]).replace('.', ',')} s</td><td>${g[3] === 'F' ? 'Físico' : 'Especial'}</td></tr>`).join('')}</tbody></table></div></details>` : '<p class="mut">Sem golpes cadastrados.</p>'}</div>`;
 }
 
@@ -1669,6 +1710,7 @@ document.addEventListener('click', e => {
   else if (d.topo) scrollTo({ top: 0, behavior: 'smooth' });
   else if (d.aplica !== undefined) { const novo = POR.get(d.novo); if (entraNormal(novo, time[+d.aplica])) comum.add(novo); else comum.delete(novo); time[+d.aplica] = novo; salvar(); desenhar(); }
   else if (d.shiny !== undefined) { const q = time[+d.shiny]; if (!comum.delete(q)) comum.add(q); salvar(); desenhar(); }
+  else if (d.regiao) { regiaoFarm = d.regiao; const y = dlg.scrollTop; soltarAviso(); dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; }
   else if (d.vershiny !== undefined) { verShiny = d.vershiny === '1'; const y = dlg.scrollTop; soltarAviso(); dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; }
   else if (el.id === 'trocas') {
     el.textContent = 'Calculando…'; el.disabled = true;
