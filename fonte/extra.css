@@ -230,3 +230,4 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .caca .vel{height:6px;border-radius:9px;background:var(--ln-2);overflow:hidden}
 .caca .vel i{display:block;height:100%;width:var(--v);background:#4fd07c}
 @media (max-width:640px){.caca{display:flex;flex-wrap:wrap;row-gap:4px}.caca .quem{flex:1 1 calc(100% - 140px)}.caca .bt{margin-left:42px}.caca .vel{display:none}}
+.fase h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:var(--s-3) 0 var(--s-2);font-size:14px;font-weight:500}

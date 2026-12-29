@@ -688,6 +688,44 @@ function rotaFarm(p) {
     <div class="cacas">${[...new Set([melhor, ...lista.slice(0, 10)])].map(linha).join('')}</div>` : '<p class="mut">Ele não consegue bater em nenhuma caça desta região.</p>'}
     <p class="mut">Estimativa pela força dos golpes e pelos tipos, contra o selvagem de status base. Não conta o seu nível, o TM AoE nem o Dia Sazonal; compare no Hunt Analyser do jogo.</p></div>`;
 }
+// ---------- famílias de evolução (nº da Pokedex; "a-b" é uma linha seguida, ">" é a fase seguinte) ----------
+const FAMILIAS = '1-3 4-6 7-9 10-12 13-15 16-18 19-20 21-22 23-24 172>25>26 27-28 29-31 32-34 173>35>36 37-38 174>39>40 41>42>169 43>44>45,182 46-47 48-49 50-51 52>53 54-55 56>57>979 58-59 60>61>62,186 63-65 66-68 69-71 72-73 74-76 77-78 79>80,199 81>82>462 84-85 86-87 88-89 90-91 92-94 95>208 96-97 98-99 100-101 102-103 104-105 236>106,107,237 108>463 109-110 111>112>464 440>113>242 114>465 116>117>230 118-119 120-121 439>122>866 123>212,900 238>124 239>125>466 240>126>467 129-130 133>134,135,136,196,197,470,471,700 137>233>474 138-139 140-141 446>143 147-149 152-154 155-157 158-160 161-162 163-164 165-166 167-168 170-171 175>176>468 177-178 179-181 298>183>184 438>185 187-189 190>424 191-192 193>469 194>195 198>430 200>429 360>202 203>981 204-205 206>982 207>472 209-210 215>461 216>217>901 218-219 220>221>473 223-224 458>226 228-229 231-232 234>899 246-248 252-254 255-257 258-260 261-262 263>264>862 265>266,268>267,269 270-272 273-275 276-277 278-279 280>281>282,475 283-284 285-286 287-289 290>291,292 293-295 296-297 299>476 300-301 304-306 307-308 309-310 406>315>407 316-317 318-319 320-321 322-323 325-326 328-330 331-332 333-334 339-340 341-342 343-344 345-346 347-348 349-350 353-354 355>356>477 433>358 361>362,478 363-365 366>367,368 371-373 374-376 387-389 390-392 393-395 396-398 399-400 401-402 403-405 408-409 410-411 412>413,414 415>416 418-419 420-421 422-423 425-426 427-428 431-432 434-435 436-437 443-445 447-448 449-450 451-452 453-454 456-457 459-460 489>490 495-497 498-500 501-503 504-505 506-508 509-510 511-512 513-514 515-516 517-518 519-521 522-523 524-526 527-528 529-530 532-534 535-537 540-542 543-545 546-547 548-549 551-553 554-555 557-558 559-560 562>563 564-565 566-567 568-569 570-571 572-573 574-576 577-579 580-581 582-584 585-586 588>589 590-591 592-593 595-596 597-598 599-601 602-604 605-606 607-609 610-612 613-614 616>617 619-620 622-623 624>625>983 627-628 629-630 633-635 636-637 650-652 653-655 656-658 659-660 661-663 664-666 667-668 669-671 672-673 674-675 677-678 679-681 682-683 684-685 686-687 688-689 690-691 692-693 694-695 696-697 698-699 704-706 708-709 710-711 712-713 714-715 722-724 725-727 728-730 731-733 734-735 736-738 739-740 742-743 744-745 747-748 749-750 751-752 753-754 755-756 757-758 759-760 761-763 767-768 769-770 772-773 782-784 789>790>791,792 803>804 808-809 810-812 813-815 816-818 819-820 821-823 824-826 827-828 829-830 831-832 833-834 835-836 837-839 840>841,842,1011>1019 843-844 846-847 848-849 850-851 852-853 854-855 856-858 859-861 868-869 872-873 878-879 884>1018 885-887 891>892 906-908 909-911 912-914 915-916 917-918 919-920 921-923 924-925 926-927 928-930 932-934 935>936,937 938-939 940-941 942-943 944-945 946-947 948-949 951-952 953-954 955-956 957-959 960-961 963-964 965-966 969-970 971-972 974-975 996-998 999>1000 1012>1013 5052>863 5222>864 5083>865 5122>866 5562>867 5263>5264>862';
+const POR_DEX = new Map(E.filter(x => !x.n.startsWith('Mega ')).map(x => [x.d, x]));
+const FASES = new Map(); // nº -> fases da família
+FAMILIAS.split(' ').forEach(f => {
+  const fases = f.includes('>') ? f.split('>').map(x => x.split(',').map(Number)) : (([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => [a + i]))(f.split('-').map(Number));
+  fases.flat().forEach(d => FASES.set(d, fases));
+});
+// fases de um Pokémon; a Mega segue a base e a forma regional usa a mesma linha quando existe
+function fasesDe(p) {
+  let x = p.n.startsWith('Mega ') ? POR.get(p.n.slice(5).replace(/ [XYZ]$/, '')) || p : p;
+  if (FASES.has(x.d)) return FASES.get(x.d).map(f => f.map(d => POR_DEX.get(d)).filter(Boolean)).filter(f => f.length);
+  const base = x.d % 1000, prefixo = x.d - base;
+  if (x.d >= 4000 && x.d < 6000 && FASES.has(base)) return FASES.get(base).map(f => f.map(d => POR_DEX.get(prefixo + d) || null).filter(Boolean)).filter(f => f.length);
+  return [[x]];
+}
+// quem derruba o alvo mais rápido (apanhar forte pesa contra)
+function farmadores(alvo, semMega) {
+  return E.filter(f => f.m.length && !ehLendario(f) && !(semMega && f.n.startsWith('Mega '))).map(f => {
+    const leva = Math.max(...alvo.t.map(t => mult(t, f.t)));
+    return { f, v: dano(f, alvo), leva, bate: Math.max(...[...new Set(f.m.map(g => g[4]))].map(t => mult(t, alvo.t))) };
+  }).filter(a => a.v > 0).sort((a, b) => b.v * (b.leva > 1 ? 0.7 : 1) - a.v * (a.leva > 1 ? 0.7 : 1)).slice(0, 6);
+}
+let quemFarma = false, semMega = false;
+function blocoQuemFarma(p) {
+  if (!quemFarma) return '';
+  const fases = fasesDe(p).flat().filter(x => +x.h && x.m.length && x.c !== 'boss' && x.c !== 'arena_mistica');
+  const corpo = fases.map(alvo => {
+    const lista = farmadores(alvo, semMega), topo = lista.length ? lista[0].v : 1;
+    return `<div class="fase"><h4>${spr(alvo, 's32')} Para caçar <b>${esc(alvo.n)}</b> <span class="mut">${regiaoDe(alvo)} · nível ${(+alvo.h).toLocaleString('pt-BR')}</span></h4>
+      <div class="cacas">${lista.map((a, i) => `<button class="caca${i ? '' : ' melhor'}" data-p="${esc(a.f.n)}" data-s="0">${spr(a.f, 's32')}<span class="quem"><b>${esc(a.f.n)}</b><span class="tipos">${icos(a.f)}</span></span>
+        <span class="nv">${i + 1}º</span><span class="bt ${a.bate > 1 ? 'ok' : a.bate < 1 ? 'no' : 'mut'}">bate ${fmt(a.bate)}</span><span class="${a.leva < 1 ? 'ok' : a.leva > 1 ? 'no' : 'mut'}">leva ${fmt(a.leva)}</span>
+        <span class="vel"><i style="--v:${Math.min(100, a.v / topo * 100)}%"></i></span></button>`).join('')}</div></div>`;
+  }).join('');
+  return `<div class="ficha-sec" id="quemfarma"><h3>Quem farma ${esc(p.n)}</h3>
+    ${fases.length ? `${seg('farm.mega', semMega ? 'sem' : 'com', [['com', 'Com Mega'], ['sem', 'Sem Mega']])}${corpo}
+    <p class="mut">Os que derrubam mais rápido pela força dos golpes e pelos tipos, sem lendários. Não conta nível, IV nem TM AoE.</p>` : '<p class="mut">Nenhuma fase dele aparece em caça: vem de chefe, da Arena Mística ou de evento.</p>'}</div>`;
+}
 function ficha(p) {
   const sh = verShiny && !!p.sh;
   const duelos = META.filter(m => m !== p).map(m => [m, duelo(p, m)]).sort((a, b) => b[1] - a[1]);
@@ -716,7 +754,8 @@ function ficha(p) {
       <div class="ficha-nota"><b class="num">${notaTxt(p, sh)}</b><span class="mut">${p.m.length ? '/100 contra o meta (estimativa)' : 'Sem golpes cadastrados, sem nota'}</span></div>
       ${!sh && p.m.length ? `<p class="mut">Só contra outros sem shiny: nota ${notaMeta(p).toFixed(0)} ${letra(faixaDe(p, 'normal'))}</p>` : ''}
       ${p.sh ? `<div class="seg"><button class="${sh ? '' : 'on'}" data-vershiny="0">Normal</button><button class="${sh ? 'on' : ''}" data-vershiny="1">✨ Shiny</button></div>` : '<p>' + SEM_SHINY + ' Este Pokémon não tem versão Shiny no jogo.</p>'}</div>
-    <div class="ficha-acoes">${botaoTime(p)}<button class="btn" data-fechar="1" aria-label="Fechar">×</button></div></div>
+    <div class="ficha-acoes"><button class="btn${quemFarma ? ' pri' : ''}" data-quemfarma="1" aria-expanded="${quemFarma}">Quem farma ele</button>${botaoTime(p)}<button class="btn" data-fechar="1" aria-label="Fechar">×</button></div></div>
+  ${blocoQuemFarma(p)}
   ${p.m.length ? `<div class="ficha-lados">${lado('Bom contra', duelos.filter(x => x[1] >= 50).slice(0, 8), 'ok')}${lado('Fraco contra', duelos.filter(x => x[1] < 50).slice(-8).reverse(), 'no')}</div>
   <p class="ficha-aviso mut">Duelo 1 contra 1 estimado com os Pokémon do top 100: 50 = empate, acima leva vantagem.${sh ? '' : ' Aqui os dois lados sem shiny.'}</p>` : ''}
   <div class="ficha-duo"><div class="ficha-sec"><h3>Toma mais de</h3><div class="fraq">${linhas(true)}</div><h3 class="sub">Resiste a</h3><div class="fraq">${linhas(false)}</div>
@@ -1034,6 +1073,7 @@ function mostrarFicha(p) {
 }
 const hist = (metodo, hash, estado) => { try { history[metodo](estado || null, '', '#' + hash); } catch (e) {} };
 function abrirFicha(p) {
+  quemFarma = false;
   // um clique dentro da ficha troca o conteúdo; Voltar continua fechando
   if (dlg.open) hist('replaceState', 'p=' + encodeURIComponent(p.n), history.state);
   else { hist('pushState', 'p=' + encodeURIComponent(p.n), { ficha: 1 }); empilhada = true; }
@@ -1143,7 +1183,7 @@ document.addEventListener('click', e => {
     if (F[d.tela].n) F[d.tela].n = d.tela === 'gal' ? 60 : 40;
     desenhar();
   }
-  else if (d.seg) { const [a, k] = d.seg.split('.'); if (a === 'regua') F.regua = d.v; else F[a][k] = d.v; desenhar(); }
+  else if (d.seg) { const [a, k] = d.seg.split('.'); if (a === 'farm') { semMega = d.v === 'sem'; const y = dlg.scrollTop; dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; return; } if (a === 'regua') F.regua = d.v; else F[a][k] = d.v; desenhar(); }
   else if (el.id === 'sortear') {
     const novo = sortearTime();
     emUso = {}; time = novo.slice(); comum = new Set(novo.filter(p => F.sort.shiny === 'nao' || !p.sh));
@@ -1199,6 +1239,7 @@ document.addEventListener('click', e => {
   else if (d.topo) scrollTo({ top: 0, behavior: 'smooth' });
   else if (d.aplica !== undefined) { const novo = POR.get(d.novo); if (entraNormal(novo, time[+d.aplica])) comum.add(novo); else comum.delete(novo); time[+d.aplica] = novo; salvar(); desenhar(); }
   else if (d.shiny !== undefined) { const q = time[+d.shiny]; if (!comum.delete(q)) comum.add(q); salvar(); desenhar(); }
+  else if (d.quemfarma) { quemFarma = !quemFarma; soltarAviso(); dlg.innerHTML = ficha(aberta); if (quemFarma) $('#quemfarma').scrollIntoView({ block: 'start' }); }
   else if (d.regiao) { regiaoFarm = d.regiao; const y = dlg.scrollTop; soltarAviso(); dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; }
   else if (d.vershiny !== undefined) { verShiny = d.vershiny === '1'; const y = dlg.scrollTop; soltarAviso(); dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; }
   else if (el.id === 'trocas') {
