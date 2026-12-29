@@ -229,6 +229,8 @@ const spr = (p, cls = '', shiny = false) => p.i
 document.addEventListener('error', e => {
   const el = e.target;
   if (el.tagName !== 'IMG' || !el.dataset.foto) return;
+  // algumas fotos o CDN não entrega: tenta uma vez direto na origem
+  if (el.src.includes('cdn.jsdelivr.net/gh/')) { el.src = el.src.replace('cdn.jsdelivr.net/gh/PokeAPI/sprites@master/', 'raw.githubusercontent.com/PokeAPI/sprites/master/'); return; }
   const cls = [...el.classList].filter(c => c !== 'sprite').join(' ');
   el.outerHTML = semFoto(POR.get(el.dataset.foto), cls);
 }, true);

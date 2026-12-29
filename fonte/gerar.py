@@ -42,7 +42,8 @@ for nome in sem:
 
 sprites = json.load(open(raiz / "dados/sprites.json", encoding="utf-8"))
 for nome, p in especies.items():
-    p["i"] = sprites.get(nome, "")
+    # pelo CDN jsDelivr: o raw do GitHub recusa (429) quem carrega muitas fotos de uma vez
+    p["i"] = sprites.get(nome, "").replace("raw.githubusercontent.com/PokeAPI/sprites/master/", "cdn.jsdelivr.net/gh/PokeAPI/sprites@master/")
 
 dados = {"coletado": times["coletado"], "especies": list(especies.values()),
          "times": [{"s": t["semanal"], "m": t["mensal"], "t": [c["nome"] for c in t["time"]],
