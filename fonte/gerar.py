@@ -1,7 +1,7 @@
 # Gera o index.html do hub a partir de dados/ (pokedex.csv, times-top100.json, sprites.json)
 # e do visual em docs/design.css + fonte/extra.css.
 # Uso: python3 fonte/gerar.py   (rode de qualquer pasta)
-import csv, json, pathlib
+import csv, json, pathlib, runpy
 
 raiz = pathlib.Path(__file__).resolve().parent.parent
 especies = {}
@@ -41,9 +41,12 @@ for nome in sem:
     print("ATENÇÃO: Shiny visto em partida, mas a Pokedex não traz:", nome)
 
 sprites = json.load(open(raiz / "dados/sprites.json", encoding="utf-8"))
+runpy.run_path(str(raiz / "fonte/fotos.py"))["baixar"]()
 for nome, p in especies.items():
-    # pelo CDN jsDelivr: o raw do GitHub recusa (429) quem carrega muitas fotos de uma vez
-    p["i"] = sprites.get(nome, "").replace("raw.githubusercontent.com/PokeAPI/sprites/master/", "cdn.jsdelivr.net/gh/PokeAPI/sprites@master/")
+    # foto guardada no próprio site (fonte/fotos.py); sem cópia, usa o endereço de origem
+    url = sprites.get(nome, "")
+    local = "dados/fotos/pokemon/" + url.split("/sprites/pokemon/")[-1]
+    p["i"] = local if url and (raiz / local).is_file() else url
 
 dados = {"coletado": times["coletado"], "especies": list(especies.values()),
          "times": [{"s": t["semanal"], "m": t["mensal"], "t": [c["nome"] for c in t["time"]],
