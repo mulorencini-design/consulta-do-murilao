@@ -219,3 +219,4 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .elos td.on,.elos thead th.on{color:var(--tx);font-weight:700;background:rgba(246,200,75,.09)}
 .elos .pos{color:var(--mut)}
 @media (max-width:800px){.elos table{font-size:12px}.elos th,.elos td{padding:5px 4px}.elos .pos,.elos .outra{display:none}}
+.dupla{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--ln-2);border-radius:999px}

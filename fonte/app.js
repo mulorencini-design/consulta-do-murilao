@@ -668,7 +668,15 @@ function ficha(p) {
   const linhas = sinal => Object.keys(grupos).map(Number).filter(m => sinal ? m > 1 : m < 1).sort((a, b) => b - a)
     .map(m => `<div class="fraq-linha ${classe(m)}"><b>${fmt(m)}</b><div>${grupos[m].map(chip).join('')}</div></div>`).join('') || '<p class="mut">Nenhum.</p>';
   const meus = [...new Set(p.m.map(g => g[4]))];
-  const forte = TIPOS.filter(d => meus.some(a => mult(a, [d]) > 1));
+  // quanto ele bate: o melhor golpe dele contra cada tipo
+  const bate = def => Math.max(...meus.map(a => mult(a, def)));
+  const causa = {};
+  if (meus.length) for (const t of TIPOS) { const m = bate([t]); if (m !== 1) (causa[m] = causa[m] || []).push(t); }
+  const linhasBate = sinal => Object.keys(causa).map(Number).filter(m => sinal ? m > 1 : m < 1).sort((a, b) => b - a)
+    .map(m => `<div class="fraq-linha ${classe(m)}"><b>${fmt(m)}</b><div>${causa[m].map(chip).join('')}</div></div>`).join('');
+  // ×5,5 só existe contra dois tipos: lista as duplas que há no jogo
+  const duplas = meus.length ? [...new Map(E.filter(x => x.t.length === 2 && bate(x.t) > 3).map(x => [[...x.t].sort().join(), x.t])).values()] : [];
+  const linha55 = duplas.length ? `<div class="fraq-linha x55"><b>×5,5</b><div>${duplas.map(d => `<span class="dupla">${d.map(t => ico(t, 'g')).join('')}</span>`).join('')}</div></div>` : '';
   const rot = ['HP', 'Ataque', 'Defesa', 'Atq. Esp.', 'Def. Esp.', 'Veloc.'];
   const usos = [];
   DADOS.times.forEach(t => t.t.forEach((n, i) => { if (n === p.n) usos.push(t.x[i]); }));
@@ -682,7 +690,9 @@ function ficha(p) {
   ${p.m.length ? `<div class="ficha-lados">${lado('Bom contra', duelos.filter(x => x[1] >= 50).slice(0, 8), 'ok')}${lado('Fraco contra', duelos.filter(x => x[1] < 50).slice(-8).reverse(), 'no')}</div>
   <p class="ficha-aviso mut">Duelo 1 contra 1 estimado com os Pokémon do top 100: 50 = empate, acima leva vantagem.${sh ? '' : ' Aqui os dois lados sem shiny.'}</p>` : ''}
   <div class="ficha-duo"><div class="ficha-sec"><h3>Toma mais de</h3><div class="fraq">${linhas(true)}</div><h3 class="sub">Resiste a</h3><div class="fraq">${linhas(false)}</div>
-      <h3 class="sub">Os golpes dele batem forte em</h3><div class="row">${forte.map(t => ico(t, 'g')).join('') || '—'}</div></div>
+      <h3 class="sub">Bate mais forte em</h3><div class="fraq">${linha55 + linhasBate(true) || '<p class="mut">Nenhum.</p>'}</div>
+      <h3 class="sub">Bate fraco em</h3><div class="fraq">${linhasBate(false) || '<p class="mut">Nenhum.</p>'}</div>
+      <p class="mut">Vale o melhor golpe dele contra cada tipo.${duplas.length ? ' A linha ×5,5 mostra duplas de tipos.' : ''}</p></div>
     <div class="ficha-sec"><h3>Status base</h3>${sh ? '<p><b>✨ Shiny:</b> no jogo, todos os status valem ×3 em cima destes.</p>' : ''}${p.s.map((v, i) => `<div class="stat ${v >= 110 ? 'alto' : v < 60 ? 'baixo' : ''}" style="--v:${Math.min(100, v / 1.8)}%"><span>${rot[i]}</span><b>${v}</b><i></i></div>`).join('')}<p class="mut">Total ${bst(p)}</p>
       <h3 class="sub">Passiva</h3><p>${p.p ? `<b>${esc(p.p)}</b>: ${efeito(p.p) ? efeito(p.p)[3] : ''}` : 'Sem passiva'}</p>
       <h3 class="sub">No meta</h3><p>Usado em <b>${emTimes(p)}</b> das ${TIMES.length} equipes.${usos.length ? ` ${usos.filter(x => x[1]).length} de ${usos.length} são shiny.` : ''}${ALTO.has(p.n) ? ` De Diamante para cima: ${num(ALTO.get(p.n).pres)}% de presença e ${num(ALTO.get(p.n).win)}% de vitória nesta semana.` : ''}</p>
