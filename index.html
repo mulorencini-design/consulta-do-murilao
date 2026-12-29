@@ -489,6 +489,24 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .fase h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:var(--s-3) 0 var(--s-2);font-size:14px;font-weight:500}
 .poke-card .meta.alc{color:var(--tx-2);font-weight:650}
 
+/* menu de filtros */
+.barra-filtros{width:100%}
+.menu-btn.aberto{background:var(--sup-3);border-color:var(--ac)}
+.menu-btn .conta{min-width:18px;padding:0 5px;border-radius:9px;background:var(--ac);color:var(--ac-tx);font:800 11px/18px var(--f-num)}
+.menu-filtros{width:100%;display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:var(--r-3)}
+.menu-filtros .grupo{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--s-3);align-items:center;padding:var(--s-3)}
+.menu-filtros .grupo+.grupo{border-top:1px solid var(--ln)}
+.menu-filtros .rotulo{font-weight:700;font-size:13px}
+.menu-filtros .rotulo small{display:block;font-weight:500;color:var(--mut)}
+.ligado{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 10px;border-radius:999px;background:var(--sup-3);border:1px solid var(--ln-2);font-weight:650;font-size:12px;cursor:pointer}
+.ligado span{color:var(--mut)}
+#escolher .menu-filtros .grupo{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}
+.menu-filtros .grupo>.row{min-width:0}
+.menu-filtros .grupo>.row>.tipo-filtros{width:100%}
+@media(max-width:640px){.tipo-filtros{display:grid!important;grid-template-columns:repeat(auto-fill,36px)!important;justify-content:space-between;width:100%}}
+.menu-filtros .tipo-filtros{display:flex;flex-wrap:wrap}
+@media(max-width:640px){.menu-filtros .grupo{grid-template-columns:minmax(0,1fr);gap:var(--s-2)}}
+
 </style>
 </head>
 <body>
@@ -827,7 +845,35 @@ const filtroTipos = tela => `<div class="tipo-filtros" role="group" aria-label="
 const seg = (nome, atual, ops) => `<div class="seg">${ops.map(([v, r]) => `<button class="${v === atual ? 'on' : ''}" data-seg="${nome}" data-v="${v}" aria-pressed="${v === atual}">${r}</button>`).join('')}</div>`;
 const marca = (nome, ligado, r) => `<label class="marcar"><input type="checkbox" data-marca="${nome}" ${ligado ? 'checked' : ''}> ${r}</label>`;
 const ALCANCES = [['2', 'Alcance 2'], ['3', 'Alcance 3'], ['4', 'Alcance 4']];
-const PAPEIS = [['', 'Todos'], ['frente', 'Linha de frente'], ['atirador', 'Atirador'], ...ALCANCES];
+const POSICOES = [['', 'Todos'], ['frente', 'Linha de frente'], ['atirador', 'Atirador']];
+// Menu de filtros: botão com contador, painel com grupos nomeados e etiquetas do que está ligado.
+const filtrosLigados = tela => {
+  const f = F[tela];
+  return [
+    ...f.tipos.map(t => [`tipo:${t}`, nomeTipo(t)]),
+    ...(f.papel ? [['papel', f.papel === 'frente' ? 'Linha de frente' : f.papel === 'atirador' ? 'Atirador' : `Alcance ${f.papel}`]] : []),
+    ...(f.passiva ? [['passiva', 'Com passiva']] : []),
+    ...(f.mega ? [['mega', 'Só Mega']] : []),
+    ...(f.lend && (tela !== 'tier' || f.versao !== 'real') ? [['lend', 'Com lendários e bosses']] : []),
+  ];
+};
+const botaoMenu = tela => {
+  const n = filtrosLigados(tela).length;
+  return `<button class="btn menu-btn ${F[tela].menu ? 'aberto' : ''}" data-menu="${tela}" aria-expanded="${!!F[tela].menu}">Filtros${n ? `<span class="conta">${n}</span>` : ''}<span aria-hidden="true">${F[tela].menu ? '▴' : '▾'}</span></button>`;
+};
+const grupo = (rotulo, conteudo) => `<div class="grupo"><span class="rotulo">${rotulo}</span><div class="row">${conteudo}</div></div>`;
+function painelMenu(tela, { posicao: comPosicao = true, extras = '' } = {}) {
+  const f = F[tela], ligados = filtrosLigados(tela);
+  const posicao = !f.papel || f.papel === 'frente' ? f.papel : 'atirador';
+  const painel = !f.menu ? '' : `<div class="menu-filtros">
+    ${grupo('Tipo <small>até 2</small>', filtroTipos(tela))}
+    ${comPosicao ? grupo('Posição', seg(`${tela}.papel`, posicao, POSICOES)) : ''}
+    ${grupo('Alcance <small>do atirador</small>', seg(`${tela}.papel`, f.papel, [['atirador', 'Qualquer'], ['2', '2 casas'], ['3', '3 casas'], ['4', '4 casas']]))}
+    ${extras ? grupo('Mostrar', extras) : ''}
+  </div>`;
+  const etiquetas = !ligados.length ? '' : `<div class="row ligados">${ligados.map(([k, r]) => `<button class="ligado" data-tira="${tela}:${k}" aria-label="Tirar filtro ${r}">${r}<span aria-hidden="true">✕</span></button>`).join('')}<button class="btn peq" data-limpa="${tela}">Limpar tudo</button></div>`;
+  return painel + etiquetas;
+}
 const temFiltro = f => f.tipos.length || f.papel || f.q || f.passiva || f.mega;
 const limparBtn = tela => `<button class="btn peq" data-limpa="${tela}">Limpar filtros</button>`;
 
@@ -845,18 +891,18 @@ function galResultado() {
     .sort(f.versao === 'normal' && f.ordem === 'nota' ? (a, b) => (b.m.length ? notaMeta(b) : -1) - (a.m.length ? notaMeta(a) : -1) : ORDEM[f.ordem]);
   const cartoes = p => f.versao === 'normal' ? card(p, { shiny: false, nota: p.m.length ? notaMeta(p).toFixed(0) : '—' })
     : f.versao === 'shiny' || !p.sh ? card(p) : card(p, { shiny: true }) + card(p, { shiny: false });
-  return `<div class="row entre linha-res"><span class="mut">${lista.length} Pokémon · ${f.versao === 'normal' ? 'nota em pé de igualdade, todos sem shiny' : 'nota estimada contra o meta real, que é quase todo shiny'} (50 = empate)</span>${temFiltro(f) ? limparBtn('gal') : ''}</div>
+  return `<div class="row entre linha-res"><span class="mut">${lista.length} Pokémon · ${f.versao === 'normal' ? 'nota em pé de igualdade, todos sem shiny' : 'nota estimada contra o meta real, que é quase todo shiny'} (50 = empate)</span></div>
     ${lista.length ? `<div class="pokes">${lista.slice(0, f.n).map(cartoes).join('')}</div>` : vazio('Nenhum Pokémon com esses filtros.', limparBtn('gal'))}
     ${lista.length > f.n ? `<div class="mais-linha"><button class="btn" data-mais="gal">Mostrar mais (${lista.length - f.n})</button></div>` : ''}`;
 }
 function abaPokemon() {
   const f = F.gal;
   return `<div class="card filtros-card">
-    <div class="row"><input id="galq" class="input campo" placeholder="Nome ou número" aria-label="Nome ou número" value="${esc(f.q)}" autocomplete="off">
-      <label class="row mut">Ordenar <select id="ordem" class="select">${[['nota', 'Nota'], ['nome', 'Nome'], ['numero', 'Número'], ['uso', 'Mais usado']].map(([v, r]) => `<option value="${v}" ${f.ordem === v ? 'selected' : ''}>${r}</option>`).join('')}</select></label></div>
+    <div class="row barra-filtros"><input id="galq" class="input campo" placeholder="Nome ou número" aria-label="Nome ou número" value="${esc(f.q)}" autocomplete="off">
+      <label class="row mut">Ordenar <select id="ordem" class="select">${[['nota', 'Nota'], ['nome', 'Nome'], ['numero', 'Número'], ['uso', 'Mais usado']].map(([v, r]) => `<option value="${v}" ${f.ordem === v ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+      ${botaoMenu('gal')}</div>
     ${seg('gal.versao', f.versao, [['juntos', 'Shiny e normal'], ['shiny', '✨ Só Shiny'], ['normal', 'Sem shiny']])}
-    ${filtroTipos('gal')}
-    <div class="row">${seg('gal.papel', f.papel, PAPEIS)}${marca('gal.passiva', f.passiva, 'Com passiva')}${marca('gal.mega', f.mega, 'Mega')}${marca('gal.lend', f.lend, 'Incluir lendários e bosses')}</div>
+    ${painelMenu('gal', { extras: marca('gal.passiva', f.passiva, 'Com passiva') + marca('gal.mega', f.mega, 'Só Mega') + marca('gal.lend', f.lend, 'Lendários e bosses') })}
   </div><div id="res">${galResultado()}</div>`;
 }
 
@@ -893,10 +939,8 @@ function tierReal(f) {
     return `<div class="tier ${slug(nome)}"><div class="tier-rot"><b>${nome}</b><span>${dentro.length} Pokémon</span></div>${corpo}</div>`;
   }).join('');
   return `<div class="card filtros-card">
-    ${seg('tier.versao', f.versao, VERSOES_TIER)}
-    ${seg('tier.papel', f.papel, PAPEIS)}
-    ${filtroTipos('tier')}
-    ${f.tipos.length ? `<div class="row">${limparBtn('tier')}</div>` : ''}
+    <div class="row barra-filtros">${seg('tier.versao', f.versao, VERSOES_TIER)}${botaoMenu('tier')}</div>
+    ${painelMenu('tier')}
     <p class="mut">O que o topo está usando de verdade: o número é em quantas das ${AGORA.times} equipes (top 100 da semana e do mês) o Pokémon aparece em ${br(AGORA.data)}.${ANTES ? ` A seta compara com ${br(ANTES.data)}, em pontos.` : ''} S = 25% ou mais, A = 12%, B = 6%, C = 2%.</p></div>
     <div class="tiers">${html}</div>`;
 }
@@ -923,10 +967,9 @@ function abaTiers() {
     return `<div class="tier ${slug(nome)}">${rot}${corpo}</div>`;
   }).join('');
   return `<div class="card filtros-card">
-    ${seg('tier.versao', f.versao, VERSOES_TIER)}
-    ${seg('tier.papel', f.papel || 'frente', [['frente', 'Linha de frente<small>corpo a corpo</small>'], ['atirador', 'Atirador<small>bate de longe</small>'], ...ALCANCES.map(([v, r]) => [v, `${r}<small>${v} casas</small>`])])}
-    ${filtroTipos('tier')}
-    <div class="row">${marca('tier.lend', f.lend, 'Incluir lendários e bosses')}${f.tipos.length ? limparBtn('tier') : ''}</div>
+    <div class="row barra-filtros">${seg('tier.versao', f.versao, VERSOES_TIER)}${botaoMenu('tier')}</div>
+    ${seg('tier.papel', frente ? 'frente' : 'atirador', [['frente', 'Linha de frente<small>corpo a corpo</small>'], ['atirador', 'Atirador<small>bate de longe</small>']])}
+    ${painelMenu('tier', { posicao: false, extras: marca('tier.lend', f.lend, 'Lendários e bosses') })}
     <p class="mut">${shiny ? 'Só quem tem Shiny no jogo, na versão Shiny, contra o meta.' : 'Todos sem shiny, comparados entre si. Serve para montar composição sem shiny: não quer dizer que aguenta o meta shiny.'} 50 = empate. É uma estimativa, veja o "?" no topo.</p></div>
     <div class="tiers">${html}</div>
     ${total ? '' : vazio('Só há Pokémon abaixo da faixa C.', '<button class="btn" data-vergaleria="">Ver na galeria</button>')}`;
@@ -1059,8 +1102,8 @@ function abaTime() {
       <div class="tabuleiro">${VAGAS.map(vaga).join('')}</div>${blocoNota()}${blocoSugestoes()}</div>
     <div class="time-cols ${c.length ? '' : 'so-escolha'}">
       <section class="card" id="escolher"><h3>Escolha os Pokémon</h3>
-        <div class="filtros-card solto"><input id="timeq" class="input campo" placeholder="Nome ou número" aria-label="Nome ou número" value="${esc(f.q)}" autocomplete="off">
-        ${filtroTipos('time')}${seg('time.papel', f.papel, PAPEIS)}</div>
+        <div class="filtros-card solto"><div class="row barra-filtros"><input id="timeq" class="input campo" placeholder="Nome ou número" aria-label="Nome ou número" value="${esc(f.q)}" autocomplete="off">
+        ${botaoMenu('time')}</div>${painelMenu('time')}</div>
         <div id="res">${escolhaResultado()}</div></section>
       ${c.length ? `<aside class="stack" id="analise">${blocoAnalise()}</aside>` : ''}
     </div>`;
@@ -1711,7 +1754,13 @@ document.addEventListener('click', e => {
     salvar(); desenhar();
     $('.tabuleiro').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
-  else if (d.limpa) { const f = F[d.limpa]; f.tipos = []; if (d.limpa !== 'tier') { f.papel = ''; f.q = ''; } if (d.limpa === 'gal') { f.passiva = f.mega = false; busca.value = ''; } desenhar(); }
+  else if (d.limpa) { const f = F[d.limpa]; f.tipos = []; f.papel = ''; if (d.limpa !== 'tier') f.q = ''; if (d.limpa !== 'time') f.lend = false; if (d.limpa === 'gal') { f.passiva = f.mega = false; busca.value = ''; } desenhar(); }
+  else if (d.menu) { F[d.menu].menu = !F[d.menu].menu; desenhar(); }
+  else if (d.tira) {
+    const [tela, chave, tipo] = d.tira.split(':'), f = F[tela];
+    if (chave === 'tipo') f.tipos = f.tipos.filter(t => t !== tipo); else f[chave] = chave === 'papel' ? '' : false;
+    desenhar();
+  }
   else if (d.mais) { F[d.mais].n += d.mais === 'gal' ? 60 : d.mais === 'time' ? 40 : 20; desenhar(); }
   else if (d.abre) { F.tier.abertos[d.abre] = true; desenhar(); }
   else if (d.vergaleria !== undefined) { Object.assign(F.gal, novoFiltro(), { tipos: d.vergaleria ? [d.vergaleria] : F.tier.tipos.slice(), passiva: false, mega: false, n: 60 }); irPara('pokemon'); }
