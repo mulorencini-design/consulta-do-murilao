@@ -487,6 +487,7 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .caca .vel i{display:block;height:100%;width:var(--v);background:#4fd07c}
 @media (max-width:640px){.caca{display:flex;flex-wrap:wrap;row-gap:4px}.caca .quem{flex:1 1 calc(100% - 140px)}.caca .bt{margin-left:42px}.caca .vel{display:none}}
 .fase h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:var(--s-3) 0 var(--s-2);font-size:14px;font-weight:500}
+.poke-card .meta.alc{color:var(--tx-2);font-weight:650}
 
 </style>
 </head>
@@ -758,10 +759,11 @@ const mini = (p, extra = '', shiny = !!p.sh) => `<button class="mini" data-p="${
 const alcance = p => p.a === 1 ? 'Corpo a corpo' : `Atirador (${p.a} casas)`;
 const BRILHO = '<span class="brilho" title="Shiny" aria-label="Shiny">✨</span>';
 function card(p, { acao = 'p', extra = '', cls = '', shiny = !!p.sh, nota = notaTxt(p, shiny) } = {}) {
-  const linha = emTimes(p) ? `em ${emTimes(p)} ${emTimes(p) === 1 ? 'time' : 'times'}` : p.a > 1 ? `Atirador ${p.a}` : '';
+  const linha = emTimes(p) ? `em ${emTimes(p)} ${emTimes(p) === 1 ? 'time' : 'times'}` : '';
+  const golpe = p.a > 1 ? `Alcance ${p.a}` : 'Corpo a corpo';
   return `<button class="poke-card t-${slug(p.t[0])} ${cls}" data-${acao}="${esc(p.n)}" data-s="${shiny ? 1 : 0}" title="${esc(p.n)}${shiny ? ' ✨ Shiny' : ''}">
     <span class="marcas">${icos(p)}</span><span class="cantos">${p.p ? `<span class="badge ac" title="Passiva: ${esc(p.p)}">P</span>` : ''}${selo(p)}</span>
-    <span class="palco">${spr(p, '', shiny)}${shiny ? BRILHO : ''}</span><span class="nome">${esc(p.n)}</span>${shiny ? '<span class="versao sh">✨ Shiny</span>' : p.sh ? '<span class="versao">Normal</span>' : SEM_SHINY}<span class="nota" title="Nota estimada">${nota}</span><span class="meta">${extra || linha || '&nbsp;'}</span></button>`;
+    <span class="palco">${spr(p, '', shiny)}${shiny ? BRILHO : ''}</span><span class="nome">${esc(p.n)}</span>${shiny ? '<span class="versao sh">✨ Shiny</span>' : p.sh ? '<span class="versao">Normal</span>' : SEM_SHINY}<span class="nota" title="Nota estimada">${nota}</span><span class="meta alc">${golpe}</span><span class="meta">${extra || linha || '&nbsp;'}</span></button>`;
 }
 const vazio = (texto, acao = '') => `<div class="vazio">${texto}${acao ? `<div>${acao}</div>` : ''}</div>`;
 
@@ -813,16 +815,19 @@ function por(p) {
 }
 
 // ---------- filtros em comum ----------
+// papel: '' todos, 'frente', 'atirador' (qualquer alcance) ou o alcance em casas ('2', '3', '4')
+const noPapel = (p, papel) => !papel || (papel === 'frente' ? p.a === 1 : papel === 'atirador' ? p.a > 1 : p.a === Number(papel));
 function passa(p, f) {
   return f.tipos.every(t => p.t.includes(t))
-    && (!f.papel || (p.a === 1) === (f.papel === 'frente'))
+    && noPapel(p, f.papel)
     && (!f.q || semAcento(p.n).includes(semAcento(f.q)) || String(p.d) === f.q.replace('#', ''));
 }
 const filtroTipos = tela => `<div class="tipo-filtros" role="group" aria-label="Filtrar por tipo (até 2)">${TIPOS.map(t =>
   `<button class="tipo-filtro t-${slug(t)} ${F[tela].tipos.includes(t) ? 'on' : ''}" data-tipo="${t}" data-tela="${tela}" aria-pressed="${F[tela].tipos.includes(t)}" aria-label="${nomeTipo(t)}" title="${nomeTipo(t)}">${ico(t, 'g')}</button>`).join('')}</div>`;
 const seg = (nome, atual, ops) => `<div class="seg">${ops.map(([v, r]) => `<button class="${v === atual ? 'on' : ''}" data-seg="${nome}" data-v="${v}" aria-pressed="${v === atual}">${r}</button>`).join('')}</div>`;
 const marca = (nome, ligado, r) => `<label class="marcar"><input type="checkbox" data-marca="${nome}" ${ligado ? 'checked' : ''}> ${r}</label>`;
-const PAPEIS = [['', 'Todos'], ['frente', 'Linha de frente'], ['atirador', 'Atirador']];
+const ALCANCES = [['2', 'Alcance 2'], ['3', 'Alcance 3'], ['4', 'Alcance 4']];
+const PAPEIS = [['', 'Todos'], ['frente', 'Linha de frente'], ['atirador', 'Atirador'], ...ALCANCES];
 const temFiltro = f => f.tipos.length || f.papel || f.q || f.passiva || f.mega;
 const limparBtn = tela => `<button class="btn peq" data-limpa="${tela}">Limpar filtros</button>`;
 
@@ -875,7 +880,7 @@ function tierReal(f) {
   const lista = Object.entries(AGORA.uso).map(([k, v]) => {
     const [n, sh] = k.split('|');
     return { p: POR.get(n), shiny: sh === '1', v, antes: ANTES ? ANTES.uso[k] || 0 : null };
-  }).filter(x => x.p && (!f.papel || (x.p.a === 1) === (f.papel === 'frente')) && f.tipos.every(t => x.p.t.includes(t)))
+  }).filter(x => x.p && noPapel(x.p, f.papel) && f.tipos.every(t => x.p.t.includes(t)))
     .sort((a, b) => b.v - a.v);
   let ant = Infinity;
   const html = FAIXAS_REAIS.map(([nome, min]) => {
@@ -898,9 +903,9 @@ function tierReal(f) {
 const VERSOES_TIER = [['real', '🔥 Meta agora'], ['shiny', '✨ Estimativa Shiny'], ['normal', 'Estimativa sem shiny']];
 function abaTiers() {
   if (F.tier.versao === 'real') return tierReal(F.tier);
-  const f = F.tier, frente = f.papel !== 'atirador';
+  const f = F.tier, frente = !f.papel || f.papel === 'frente';
   const shiny = f.versao === 'shiny';
-  const ord = E.filter(p => (f.lend || !ehLendario(p)) && p.m.length && (p.a === 1) === frente && (!shiny || p.sh) && f.tipos.every(t => p.t.includes(t)))
+  const ord = E.filter(p => (f.lend || !ehLendario(p)) && p.m.length && noPapel(p, f.papel || 'frente') && (!shiny || p.sh) && f.tipos.every(t => p.t.includes(t)))
     .sort((a, b) => notaMeta(b) - notaMeta(a));
   let ant = Infinity, total = 0;
   const faixas = cortes(frente, f.versao).map(([nome, min]) => {
@@ -919,7 +924,7 @@ function abaTiers() {
   }).join('');
   return `<div class="card filtros-card">
     ${seg('tier.versao', f.versao, VERSOES_TIER)}
-    ${seg('tier.papel', frente ? 'frente' : 'atirador', [['frente', 'Linha de frente<small>corpo a corpo</small>'], ['atirador', 'Atirador<small>bate de longe</small>']])}
+    ${seg('tier.papel', f.papel || 'frente', [['frente', 'Linha de frente<small>corpo a corpo</small>'], ['atirador', 'Atirador<small>bate de longe</small>'], ...ALCANCES.map(([v, r]) => [v, `${r}<small>${v} casas</small>`])])}
     ${filtroTipos('tier')}
     <div class="row">${marca('tier.lend', f.lend, 'Incluir lendários e bosses')}${f.tipos.length ? limparBtn('tier') : ''}</div>
     <p class="mut">${shiny ? 'Só quem tem Shiny no jogo, na versão Shiny, contra o meta.' : 'Todos sem shiny, comparados entre si. Serve para montar composição sem shiny: não quer dizer que aguenta o meta shiny.'} 50 = empate. É uma estimativa, veja o "?" no topo.</p></div>
