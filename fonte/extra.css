@@ -220,3 +220,13 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .elos .pos{color:var(--mut)}
 @media (max-width:800px){.elos table{font-size:12px}.elos th,.elos td{padding:5px 4px}.elos .pos,.elos .outra{display:none}}
 .dupla{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--ln-2);border-radius:999px}
+.regioes{flex-wrap:wrap}
+.cacas{display:flex;flex-direction:column;gap:4px}
+.caca{display:grid;grid-template-columns:32px minmax(0,1fr) 76px 68px 68px 90px;align-items:center;gap:10px;text-align:left;background:none;border:1px solid var(--ln-2);border-radius:var(--r-2);padding:6px 10px;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.caca.melhor{border-color:var(--pri,#f6c84b);background:rgba(246,200,75,.08)}
+.caca .quem{display:flex;flex-direction:column;min-width:0}
+.caca .nv{font-family:var(--f-mono);color:var(--mut)}
+.caca .ok{color:#4fd07c}.caca .no{color:#ff6b7d}
+.caca .vel{height:6px;border-radius:9px;background:var(--ln-2);overflow:hidden}
+.caca .vel i{display:block;height:100%;width:var(--v);background:#4fd07c}
+@media (max-width:640px){.caca{display:flex;flex-wrap:wrap;row-gap:4px}.caca .quem{flex:1 1 calc(100% - 140px)}.caca .bt{margin-left:42px}.caca .vel{display:none}}
