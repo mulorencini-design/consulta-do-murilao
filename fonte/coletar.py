@@ -1,6 +1,6 @@
 # Atualiza os dados do hub a partir do Tracker oficial e público (pokeidle.io/tracker).
 # Só lê páginas de estatística, sem login: não entra no jogo nem no Mercado.
-# Grava dados/times-top100.json, meta.json, historico.json e faixas.json (os 2000 primeiros, ~25 min no total). Uso: python3 fonte/coletar.py
+# Grava dados/times-top100.json, meta.json, historico.json, desempenho.json e faixas.json (os 2000 primeiros, ~25 min no total). Uso: python3 fonte/coletar.py
 import csv, json, pathlib, sys, time, datetime, urllib.parse, urllib.request
 
 raiz = pathlib.Path(__file__).resolve().parent.parent
@@ -120,6 +120,49 @@ def meta_alto(temporada):
                        for x in m["linhas"]]}
 
 
+# elos do Tracker além de "todos" e "alto"
+ELOS = ["bronze", "prata", "ouro", "platina", "diamante", "mestre"]
+
+
+def desempenho(temporada, faixa=None, paginas=30, amostra=None):
+    """Resultado real de cada espécie nas partidas (o Tracker não separa shiny).
+    nome: [partidas, % vitória, dano, dano recebido, abates (os três por entrada), % que sobrevive]."""
+    saida, pagina, total = {}, 0, 1
+    while pagina * 100 < total and pagina < paginas:
+        filtro = {"faixa": faixa} if faixa else {}
+        m = api("meta", ordem="uso", limite=100, pagina=pagina, temporada=temporada, **filtro)
+        total = m["total"]
+        if amostra is not None:
+            amostra[faixa or "todos"] = m["amostra"]  # base do % de presença
+        for x in m["linhas"]:
+            saida[x["nome"]] = [x["partidas"], round(x["winrate"] * 100, 1), round(x["danoPorEntrada"]),
+                                round(x["recebidoPorEntrada"]), round(x["abatesPorEntrada"], 2),
+                                round(x["sobrevivencia"] * 100)]
+        pagina += 1
+    return saida
+
+
+def grava_desempenho(temporada, hoje):
+    amostra = {}
+    todos = desempenho(temporada, amostra=amostra)
+    alto = desempenho(temporada, "alto", amostra=amostra)
+    if len(todos) < 300:
+        print(f"desempenho com só {len(todos)} espécies: coleta anterior mantida")
+        return
+    # nos elos separados bastam os 100 mais usados; golpes: os 20 que o Tracker lista
+    elos = {e: desempenho(temporada, e, paginas=1, amostra=amostra) for e in ELOS}
+    golpes = {f: [[g["nome"], g["tipo"], g["usos"], g["dano"], g["medio"]] for g in
+                  api("golpes", temporada=temporada, **({} if f == "todos" else {"faixa": f}))["linhas"]]
+              for f in ["todos", "alto", *ELOS]}
+    m = api("mensal", mes="")  # só o resumo da premiação: nenhum nick vai para o arquivo
+    premio = {k: m.get(k) for k in ("mes", "situacao", "premiados", "gemas", "faixas", "usdtPorGema")}
+    (raiz / "dados/desempenho.json").write_text(json.dumps(
+        {"data": hoje, "temporada": temporada, "todos": todos, "alto": alto, **elos,
+         "golpes": golpes, "premio": premio, "amostra": amostra},
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"desempenho: {len(todos)} espécies no geral, {len(alto)} no elo alto")
+
+
 def main():
     atual = api("ladder", pagina=0, limite=1)["temporada"]
     anterior = (datetime.date.fromisoformat(atual) - datetime.timedelta(days=7)).isoformat()
@@ -147,6 +190,7 @@ def main():
     grava("meta.json", meta)
     grava("historico.json", hist[-60:])
     print(f"temporada {atual}: {len(times)} times, meta alto com {meta['alto']['amostra']} aparições")
+    grava_desempenho(atual, hoje)
     grava_faixas(atual, hoje)  # o mais demorado (uns 20 min): depois do resto já gravado
     if desconhecidas:
         print("ATENÇÃO, fora da Pokedex (baixar dados/pokedex.csv novo):", sorted(desconhecidas))

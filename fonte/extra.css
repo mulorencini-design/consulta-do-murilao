@@ -260,3 +260,10 @@ body:has(#barra:not([hidden])) main{padding-bottom:96px}
 .evo:hover{background:var(--sup-3);border-color:var(--ln-2)}
 .evo.on{border-color:var(--ac);background:var(--ac-bg);cursor:default}
 @media(max-width:640px){.evolucoes{padding:var(--s-3);gap:4px}.evo{flex-direction:column;justify-content:center;gap:0;padding:4px 6px;font-size:11px;max-width:96px;text-align:center}.evolucoes .seta{font-size:18px;padding-bottom:20px}}
+
+/* resultado real */
+.desemp th[scope=row]{text-align:left;font-weight:600;text-transform:none;letter-spacing:0;font-size:13px;color:var(--tx-2)}
+.elos.real{margin-top:var(--s-2)}
+.elos.real table td,.elos.real table th{white-space:nowrap}
+.elos.real+.mais-linha{margin-top:var(--s-3)}
+.card>.seg{margin:0 var(--s-2) var(--s-2) 0}

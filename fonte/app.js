@@ -262,7 +262,7 @@ const F = {
   gal: { ...novoFiltro(), passiva: false, mega: false, lend: false, versao: 'juntos', ordem: 'nota', n: 60 },
   tier: { tipos: [], lend: false, papel: '', versao: 'real', abertos: {} },
   time: { ...novoFiltro(), n: 40 },
-  meta: { todos: false, n: 20, elo: 'challenger' },
+  meta: { todos: false, n: 20, elo: 'challenger', rank: 'alto', ordem: 'uso', todos100: false },
   passivas: { quem: '', abertas: {} },
   // sorteio: os mesmos filtros valem para as sugestões de troca
   sort: { tipos: [], mega: '', shiny: 'sim', nivel: 'forte', passiva: false, lend: false },
@@ -610,6 +610,59 @@ function blocoElos(f) {
     <p><b>${atual.times}</b> equipes lidas · <b>${num(atual.mega)}%</b> das vagas são Mega · <b>${num(atual.shiny)}%</b> são Shiny</p>
     <div class="elos"><table><thead><tr><th class="pos"></th><th>Pokémon</th>${FX.faixas.map(x => `<th class="${x.id === atual.id ? 'on' : 'outra'}">${curto(x.nome)}</th>`).join('')}<th></th></tr></thead><tbody>${linhas}</tbody></table></div></section>`;
 }
+// ---------- resultado real nas partidas (Tracker) ----------
+// DP[elo][nome] = [partidas, % vitória, dano, recebido, abates, % sobrevive]; a ordem das chaves é a de uso
+const DP = DADOS.desempenho;
+const RANKS = [['todos', 'Todos'], ['alto', 'Diamante para cima'], ['bronze', 'Bronze'], ['prata', 'Prata'], ['ouro', 'Ouro'], ['platina', 'Platina'], ['diamante', 'Diamante'], ['mestre', 'Mestre+']];
+const ORDENS = [['uso', 'Mais usados', 0], ['vitoria', 'Vitórias', 1], ['dano', 'Dano', 2], ['tanque', 'Tanque', 3], ['abates', 'Abates', 4], ['vivo', 'Sobrevive', 5]];
+const inteiro = x => x.toLocaleString('pt-BR');
+const temporadaBr = () => br(DP.temporada);
+function blocoDesempenho(p) {
+  if (!DP) return '';
+  const lados = [['Todos os elos', DP.todos[p.n]], ['Diamante para cima', DP.alto[p.n]]];
+  if (!lados.some(l => l[1])) return `<div class="ficha-sec"><h3>No PvP de verdade</h3><p class="mut">Sem partidas registradas nesta temporada (desde ${temporadaBr()}).</p></div>`;
+  const linhas = [['Vitórias', 1, v => `${num(v)}%`], ['Dano por entrada', 2, inteiro], ['Dano recebido', 3, inteiro], ['Abates por entrada', 4, v => v.toLocaleString('pt-BR')], ['Sobrevive', 5, v => `${v}%`], ['Partidas', 0, inteiro]];
+  const poucas = lados.some(l => l[1] && l[1][0] < 1000);
+  return `<div class="ficha-sec"><h3>No PvP de verdade</h3><table class="tabela desemp"><thead><tr><th></th>${lados.map(l => `<th class="dir">${l[0]}</th>`).join('')}</tr></thead><tbody>${linhas.map(([rot, i, f]) =>
+    `<tr><th scope="row">${rot}</th>${lados.map(l => `<td class="dir">${l[1] ? f(l[1][i]) : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <p class="mut">Partidas da temporada que começou em ${temporadaBr()} (Tracker oficial). O Tracker não separa Shiny de normal.${poucas ? ' Com menos de 1.000 partidas, a porcentagem engana fácil.' : ''}</p></div>`;
+}
+function blocoReal(f) {
+  if (!DP) return '';
+  const rank = DP[f.rank] ? f.rank : 'alto';
+  const [, , col] = ORDENS.find(o => o[0] === f.ordem) || ORDENS[0];
+  const amostra = DP.amostra[rank];
+  // ordena só entre os 100 mais usados: quem quase não joga apareceria com 100% de vitória
+  const lista = Object.entries(DP[rank]).slice(0, 100).filter(([n]) => POR.has(n)).sort((a, b) => b[1][col] - a[1][col]);
+  // a coluna escolhida vem logo depois do nome, para aparecer também no celular
+  const colunas = [['Presença', 0], ['Vitórias', 1], ['Dano', 2], ['Recebido', 3], ['Abates', 4], ['Sobrevive', 5]].sort((a, b) => (b[1] === col) - (a[1] === col));
+  const linhas = lista.slice(0, f.todos100 ? 100 : 20).map(([n, d], i) => {
+    const antes = rank === 'alto' && ALTO_ANTES.has(n) ? seta(d[0] / amostra * 100, ALTO_ANTES.get(n)) : '';
+    return `<tr><td class="pos">${i + 1}</td><th scope="row"><button data-p="${esc(n)}">${spr(POR.get(n), 's32')}<span>${esc(n)}</span></button></th>
+      ${colunas.map(([, c]) => `<td>${[`${num(d[0] / amostra * 100)}% ${antes}`, `${num(d[1])}%`, inteiro(d[2]), inteiro(d[3]), d[4].toLocaleString('pt-BR'), `${d[5]}%`][c]}</td>`).join('')}</tr>`;
+  }).join('');
+  const golpes = [...DP.golpes[rank]].sort((a, b) => b[3] - a[3]).slice(0, 10);
+  const nomeGolpe = (n, t) => t && TIPOS.includes(t) ? n.replace(new RegExp(`( ${t})+$`), ` ${nomeTipo(t)}`) : n;
+  return `<section class="card"><h3>Resultado real nas partidas</h3>
+    <p class="mut">Temporada que começou em ${temporadaBr()}, sem separar Shiny de normal. A ordem vale entre os 100 mais usados do elo escolhido; no celular, arraste a tabela para o lado.${rank === 'alto' ? ' A seta compara a presença com a semana anterior.' : ''}</p>
+    ${seg('meta.rank', rank, RANKS)}
+    ${seg('meta.ordem', f.ordem, ORDENS.map(o => o.slice(0, 2)))}
+    <div class="elos real"><table><thead><tr><th class="pos"></th><th>Pokémon</th>${colunas.map(([r]) => `<th>${r}</th>`).join('')}</tr></thead><tbody>${linhas}</tbody></table></div>
+    <div class="mais-linha"><button class="btn" id="ver100">${f.todos100 ? 'Ver só os 20 primeiros' : `Ver os ${lista.length}`}</button></div></section>
+  <section class="card"><h3>Golpes que mais causam dano</h3><p class="mut">${RANKS.find(r => r[0] === rank)[1]}: soma do dano de todas as partidas da temporada.</p>
+    <div class="elos"><table><thead><tr><th class="pos"></th><th>Golpe</th><th>Tipo</th><th>Usos</th><th>Dano médio</th></tr></thead><tbody>${golpes.map(([n, t, usos, , medio], i) =>
+      `<tr><td class="pos">${i + 1}</td><th scope="row">${esc(nomeGolpe(n, t))}</th><td>${t && TIPOS.includes(t) ? chip(t) : '—'}</td><td>${inteiro(usos)}</td><td>${inteiro(medio)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+function blocoPremio() {
+  const pr = DP && DP.premio;
+  if (!pr || !pr.faixas) return '';
+  const [ano, mes] = pr.mes.split('-');
+  const nomeMes = new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return `<section class="card"><h3>Premiação do ranking mensal</h3><p class="mut">${nomeMes}${pr.situacao === 'pago' ? ', já paga' : ''}: ${inteiro(pr.premiados)} treinadores dividiram ${inteiro(pr.gemas)} Gemas.</p>
+    <div class="elos"><table><thead><tr><th>Posição</th><th>Gemas para cada um</th><th>Valor aproximado</th></tr></thead><tbody>${pr.faixas.map(x =>
+      `<tr><th scope="row">${inteiro(x.de)}º ao ${inteiro(x.ate)}º</th><td>${inteiro(x.gemas)}</td><td>${(x.gemas * pr.usdtPorGema).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} USDT</td></tr>`).join('')}</tbody></table></div>
+    <p class="mut">O valor em USDT usa o preço de saque informado pelo jogo. O prêmio muda de um mês para o outro.</p></section>`;
+}
 function abaMeta() {
   const uso = [...EQUIPES].sort((a, b) => b[1] - a[1] || notaDe(b[0]) - notaDe(a[0]));
   const tipos = TIPOS.map(t => [t, TIMES.flat().filter(p => p.t.includes(t)).length]).sort((a, b) => b[1] - a[1]);
@@ -621,12 +674,12 @@ function abaMeta() {
   return `<p class="mut">Time da última partida de cada um dos top 100 da semana e do mês, lido do Tracker oficial em ${DADOS.coletado.split('-').reverse().join('/')}. A posição de cada Pokémon no tabuleiro é secreta.</p>
   <div class="stat-tiles">${[[TIMES.length, 'equipes'], [vagasPct(nMega), 'das vagas são Mega'], [vagasPct(nShiny), 'são shiny'], [vagasPct(nPass), 'têm passiva']].map(([n, r]) => `<div class="stat-tile"><b>${n}</b><span>${r}</span></div>`).join('')}</div>
   ${blocoElos(f)}
+  ${blocoReal(f)}
+  ${blocoPremio()}
   <div class="meta-cols"><section class="card"><h3>Mais usados no top 100</h3><div class="usos">${uso.slice(0, f.todos ? uso.length : 20).map(([p, n], i) =>
     `<button class="uso t-${slug(p.t[0])}" data-p="${esc(p.n)}" style="--v:${n / TIMES.length * 100}%"><span class="pos">${i + 1}</span>${spr(p, 's32')}<span class="quem">${esc(p.n)}<span class="row">${icos(p)}</span></span><i class="barra"></i><span class="pct">${Math.round(n / TIMES.length * 100)}%<small>nota ${notaTxt(p)}</small></span></button>`).join('')}</div>
     <div class="mais-linha"><button class="btn" id="vertodos">${f.todos ? 'Ver só os 20 primeiros' : `Ver todos (${uso.length})`}</button></div></section>
   <section class="card"><h3>Tipos no meta (de ${SLOTS} vagas)</h3>${tipos.map(([t, n]) => `<button class="tipo-barra t-${slug(t)}" data-vergaleria="${t}" title="Ver Pokémon ${nomeTipo(t)}">${ico(t)}<span>${nomeTipo(t)}</span><i class="barra" style="--v:${n / tipos[0][1] * 100}%"></i><b>${n}</b></button>`).join('')}</section></div>
-  <section class="card"><h3>Diamante para cima: quem mais aparece</h3><p class="mut">Todas as partidas da semana nos ranks altos (Tracker oficial), sem separar Shiny de normal. Aqui entra muito mais gente que o top 100, por isso há menos Mega. A seta compara com a semana anterior.</p>
-    <div class="alto">${DADOS.meta.alto.linhas.slice(0, 20).map(([n, pres, win], i) => POR.has(n) ? `<button class="alto-linha" data-p="${esc(n)}"><span class="pos">${i + 1}</span>${spr(POR.get(n), 's32')}<span class="quem">${esc(n)}</span><span>${num(pres)}%</span><span class="mut">${num(win)}% vit.</span>${seta(pres, ALTO_ANTES.get(n) || 0)}</button>` : '').join('')}</div></section>
   <section class="card"><h3>As ${TIMES.length} equipes</h3>${TIMES.slice(0, f.n).map((t, i) => `<div class="equipe-linha"><span class="pos">${rotulo(i)}</span>${fila(t, i)}<button class="btn peq" data-usa="${i}">Copiar para meu time</button></div>`).join('')}
     ${f.n < TIMES.length ? `<div class="mais-linha"><button class="btn" data-mais="meta">Mostrar mais (${TIMES.length - f.n})</button></div>` : ''}</section>`;
 }
@@ -798,6 +851,7 @@ function ficha(p) {
     <div class="ficha-acoes"><button class="btn${quemFarma ? ' pri' : ''}" data-quemfarma="1" aria-expanded="${quemFarma}">Quem farma ele</button>${botaoTime(p)}<button class="btn" data-fechar="1" aria-label="Fechar">×</button></div></div>
   ${blocoEvolucoes(p, sh)}
   ${blocoQuemFarma(p)}
+  ${blocoDesempenho(p)}
   ${p.m.length ? `<div class="ficha-lados">${lado('Bom contra', duelos.filter(x => x[1] >= 50).slice(0, 8), 'ok')}${lado('Fraco contra', duelos.filter(x => x[1] < 50).slice(-8).reverse(), 'no')}</div>
   <p class="ficha-aviso mut">Duelo 1 contra 1 estimado com os Pokémon do top 100: 50 = empate, acima leva vantagem.${sh ? '' : ' Aqui os dois lados sem shiny.'}</p>` : ''}
   <div class="ficha-duo"><div class="ficha-sec"><h3>Toma mais de</h3><div class="fraq">${linhas(true)}</div><h3 class="sub">Resiste a</h3><div class="fraq">${linhas(false)}</div>
@@ -1226,6 +1280,7 @@ document.addEventListener('click', e => {
     desenhar();
   }
   else if (d.seg) { const [a, k] = d.seg.split('.'); if (a === 'farm') { semMega = d.v === 'sem'; const y = dlg.scrollTop; dlg.innerHTML = ficha(aberta); dlg.scrollTop = y; return; } if (a === 'regua') F.regua = d.v; else F[a][k] = d.v; desenhar(); }
+  else if (el.id === 'ver100') { F.meta.todos100 = !F.meta.todos100; desenhar(); }
   else if (el.id === 'sortear') {
     const novo = sortearTime();
     emUso = {}; time = novo.slice(); comum = new Set(novo.filter(p => F.sort.shiny === 'nao' || !p.sh));
