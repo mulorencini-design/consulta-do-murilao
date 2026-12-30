@@ -735,6 +735,16 @@ function fasesDe(p) {
   if (x.d >= 4000 && x.d < 6000 && FASES.has(base)) return FASES.get(base).map(f => f.map(d => POR_DEX.get(prefixo + d) || null).filter(Boolean)).filter(f => f.length);
   return [[x]];
 }
+// linha evolutiva clicável no alto da ficha; as megas entram como último passo
+function blocoEvolucoes(p, shiny) {
+  const fases = fasesDe(p);
+  const nomes = new Set(fases.flat().map(f => f.n));
+  const megas = E.filter(m => m.n.startsWith('Mega ') && nomes.has(m.n.slice(5).replace(/ [XYZ]$/, '')));
+  const passos = [...fases.map((f, i) => [fases.length > 1 ? `Evo ${i + 1}` : 'Base', f]), ...(megas.length ? [['Mega', megas]] : [])];
+  if (passos.length < 2 && passos[0][1].length < 2) return '';
+  const item = x => `<button class="evo ${x === p ? 'on' : ''}" ${x === p ? 'aria-current="true"' : `data-p="${esc(x.n)}" data-s="${shiny ? 1 : 0}"`}>${spr(x, 's48', shiny && !!x.sh)}<span>${esc(x.n)}</span></button>`;
+  return `<nav class="evolucoes" aria-label="Evoluções">${passos.map(([rotulo, lista]) => `<div class="passo"><small>${rotulo}</small><div class="opcoes">${lista.map(item).join('')}</div></div>`).join('<span class="seta" aria-hidden="true">›</span>')}</nav>`;
+}
 // quem derruba o alvo mais rápido (apanhar forte pesa contra)
 function farmadores(alvo, semMega) {
   return E.filter(f => f.m.length && !ehLendario(f) && !(semMega && f.n.startsWith('Mega '))).map(f => {
@@ -786,6 +796,7 @@ function ficha(p) {
       ${!sh && p.m.length ? `<p class="mut">Só contra outros sem shiny: nota ${notaMeta(p).toFixed(0)} ${letra(faixaDe(p, 'normal'))}</p>` : ''}
       ${p.sh ? `<div class="seg"><button class="${sh ? '' : 'on'}" data-vershiny="0">Normal</button><button class="${sh ? 'on' : ''}" data-vershiny="1">✨ Shiny</button></div>` : '<p>' + SEM_SHINY + ' Este Pokémon não tem versão Shiny no jogo.</p>'}</div>
     <div class="ficha-acoes"><button class="btn${quemFarma ? ' pri' : ''}" data-quemfarma="1" aria-expanded="${quemFarma}">Quem farma ele</button>${botaoTime(p)}<button class="btn" data-fechar="1" aria-label="Fechar">×</button></div></div>
+  ${blocoEvolucoes(p, sh)}
   ${blocoQuemFarma(p)}
   ${p.m.length ? `<div class="ficha-lados">${lado('Bom contra', duelos.filter(x => x[1] >= 50).slice(0, 8), 'ok')}${lado('Fraco contra', duelos.filter(x => x[1] < 50).slice(-8).reverse(), 'no')}</div>
   <p class="ficha-aviso mut">Duelo 1 contra 1 estimado com os Pokémon do top 100: 50 = empate, acima leva vantagem.${sh ? '' : ' Aqui os dois lados sem shiny.'}</p>` : ''}
