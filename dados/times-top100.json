@@ -1,5 +1,5 @@
 {
- "coletado": "2026-12-31",
+ "coletado": "2027-01-01",
  "temporada": "2026-12-27",
  "fonte": "Tracker oficial: time da última partida dos top 100 da semana e do mês",
  "times": [
@@ -83,58 +83,6 @@
   },
   {
    "semanal": 4,
-   "mensal": 13,
-   "time": [
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 5,
-   "mensal": 3,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Sceptile",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gardevoir",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 6,
    "mensal": 5,
    "time": [
     {
@@ -160,59 +108,7 @@
    ]
   },
   {
-   "semanal": 7,
-   "mensal": 15,
-   "time": [
-    {
-     "nome": "Ursaluna",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 8,
-   "mensal": 8,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Ampharos",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 9,
+   "semanal": 5,
    "mensal": 7,
    "time": [
     {
@@ -238,7 +134,59 @@
    ]
   },
   {
-   "semanal": 10,
+   "semanal": 6,
+   "mensal": 3,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gardevoir",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 7,
+   "mensal": 13,
+   "time": [
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 8,
    "mensal": 12,
    "time": [
     {
@@ -264,163 +212,7 @@
    ]
   },
   {
-   "semanal": 11,
-   "mensal": 37,
-   "time": [
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blaziken",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gallade",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 12,
-   "mensal": 10,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Raichu Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Sceptile",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 13,
-   "mensal": 11,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Ampharos",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 14,
-   "mensal": 31,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 15,
-   "mensal": 17,
-   "time": [
-    {
-     "nome": "Jynx",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Raichu Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 16,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 17,
+   "semanal": 9,
    "mensal": 19,
    "time": [
     {
@@ -446,33 +238,7 @@
    ]
   },
   {
-   "semanal": 18,
-   "mensal": 14,
-   "time": [
-    {
-     "nome": "Glaceon",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Steelix",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 19,
+   "semanal": 10,
    "mensal": 4,
    "time": [
     {
@@ -498,67 +264,15 @@
    ]
   },
   {
-   "semanal": 20,
-   "mensal": 33,
+   "semanal": 11,
+   "mensal": 8,
    "time": [
     {
      "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
      "nome": "Mega Ampharos",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 21,
-   "mensal": 25,
-   "time": [
-    {
-     "nome": "Kingdra",
-     "shiny": true
-    },
-    {
-     "nome": "Glaceon",
-     "shiny": true
-    },
-    {
-     "nome": "Annihilape",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 22,
-   "mensal": 28,
-   "time": [
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
      "shiny": true
     },
     {
@@ -570,40 +284,40 @@
      "shiny": true
     },
     {
-     "nome": "Mega Camerupt",
+     "nome": "Mega Lucario Z",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 23,
-   "mensal": 20,
+   "semanal": 12,
+   "mensal": 37,
    "time": [
     {
      "nome": "Mega Dragonite",
      "shiny": true
     },
     {
-     "nome": "Mega Ampharos",
+     "nome": "Mega Tyranitar",
      "shiny": true
     },
     {
-     "nome": "Mega Altaria",
+     "nome": "Mega Blaziken",
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
+     "nome": "Mega Swampert",
      "shiny": true
     },
     {
-     "nome": "Mega Charizard X",
+     "nome": "Mega Gallade",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 24,
-   "mensal": 32,
+   "semanal": 13,
+   "mensal": 31,
    "time": [
     {
      "nome": "Mega Venusaur",
@@ -614,21 +328,21 @@
      "shiny": true
     },
     {
-     "nome": "Mega Gengar",
-     "shiny": true
-    },
-    {
      "nome": "Mega Tyranitar",
      "shiny": true
     },
     {
-     "nome": "Mega Swampert",
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 25,
+   "semanal": 14,
    "mensal": 16,
    "time": [
     {
@@ -654,7 +368,241 @@
    ]
   },
   {
-   "semanal": 26,
+   "semanal": 15,
+   "mensal": 11,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Ampharos",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 16,
+   "mensal": 10,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Raichu Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 17,
+   "mensal": 33,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Ampharos",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 18,
+   "mensal": 21,
+   "time": [
+    {
+     "nome": "Omastar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 19,
+   "mensal": 14,
+   "time": [
+    {
+     "nome": "Glaceon",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Steelix",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 20,
+   "mensal": 25,
+   "time": [
+    {
+     "nome": "Kingdra",
+     "shiny": true
+    },
+    {
+     "nome": "Glaceon",
+     "shiny": true
+    },
+    {
+     "nome": "Annihilape",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 21,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 22,
+   "mensal": 20,
+   "time": [
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Ampharos",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Altaria",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard X",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 23,
+   "mensal": 47,
+   "time": [
+    {
+     "nome": "Kingambit",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 24,
    "mensal": 18,
    "time": [
     {
@@ -675,6 +623,58 @@
     },
     {
      "nome": "Mega Tyranitar",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 25,
+   "mensal": 23,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 26,
+   "mensal": 28,
+   "time": [
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
      "shiny": true
     }
    ]
@@ -707,58 +707,6 @@
   },
   {
    "semanal": 28,
-   "mensal": 47,
-   "time": [
-    {
-     "nome": "Kingambit",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 29,
-   "mensal": 21,
-   "time": [
-    {
-     "nome": "Omastar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Sceptile",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 30,
    "mensal": 40,
    "time": [
     {
@@ -784,34 +732,8 @@
    ]
   },
   {
-   "semanal": 31,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Ampharos",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Altaria",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard X",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 32,
-   "mensal": 26,
+   "semanal": 29,
+   "mensal": 32,
    "time": [
     {
      "nome": "Mega Venusaur",
@@ -822,55 +744,7 @@
      "shiny": true
     },
     {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gardevoir",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 33,
-   "mensal": 52,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Clefable",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 34,
-   "mensal": 55,
-   "time": [
-    {
-     "nome": "Milotic",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
+     "nome": "Mega Gengar",
      "shiny": true
     },
     {
@@ -878,17 +752,13 @@
      "shiny": true
     },
     {
-     "nome": "Mega Gardevoir",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
+     "nome": "Mega Swampert",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 35,
+   "semanal": 30,
    "mensal": 42,
    "time": [
     {
@@ -914,8 +784,112 @@
    ]
   },
   {
-   "semanal": 36,
-   "mensal": 23,
+   "semanal": 31,
+   "mensal": 17,
+   "time": [
+    {
+     "nome": "Jynx",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Raichu Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 32,
+   "mensal": 48,
+   "time": [
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 33,
+   "mensal": 35,
+   "time": [
+    {
+     "nome": "Slaking",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blaziken",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 34,
+   "mensal": 30,
+   "time": [
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 35,
+   "mensal": 26,
    "time": [
     {
      "nome": "Mega Venusaur",
@@ -923,6 +897,32 @@
     },
     {
      "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gardevoir",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 36,
+   "mensal": 39,
+   "time": [
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
      "shiny": true
     },
     {
@@ -934,25 +934,25 @@
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
+     "nome": "Mega Camerupt",
      "shiny": true
     }
    ]
   },
   {
    "semanal": 37,
-   "mensal": 43,
+   "mensal": 15,
    "time": [
     {
-     "nome": "Mega Charizard Y",
+     "nome": "Victreebel",
      "shiny": true
     },
     {
-     "nome": "Mega Blastoise",
+     "nome": "Hydreigon",
      "shiny": true
     },
     {
-     "nome": "Mega Meganium",
+     "nome": "Ursaluna",
      "shiny": true
     },
     {
@@ -967,84 +967,6 @@
   },
   {
    "semanal": 38,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Clefable",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 39,
-   "mensal": 70,
-   "time": [
-    {
-     "nome": "Poliwrath",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blaziken",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 40,
-   "mensal": 60,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Clefable",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Sceptile",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 41,
    "mensal": null,
    "time": [
     {
@@ -1070,33 +992,33 @@
    ]
   },
   {
-   "semanal": 42,
-   "mensal": 27,
+   "semanal": 39,
+   "mensal": 55,
    "time": [
     {
-     "nome": "Mega Charizard Y",
+     "nome": "Milotic",
      "shiny": true
     },
     {
-     "nome": "Mega Blaziken",
+     "nome": "Mega Meganium",
      "shiny": true
     },
     {
-     "nome": "Mega Camerupt",
+     "nome": "Mega Tyranitar",
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
+     "nome": "Mega Gardevoir",
      "shiny": true
     },
     {
-     "nome": "Mega Charizard X",
+     "nome": "Mega Abomasnow",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 43,
+   "semanal": 40,
    "mensal": 24,
    "time": [
     {
@@ -1122,85 +1044,33 @@
    ]
   },
   {
-   "semanal": 44,
-   "mensal": null,
+   "semanal": 41,
+   "mensal": 80,
    "time": [
-    {
-     "nome": "Empoleon",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Alakazam",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gallade",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 45,
-   "mensal": 66,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Clefable",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blaziken",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 46,
-   "mensal": 44,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
     {
      "nome": "Mega Blastoise",
      "shiny": true
     },
     {
-     "nome": "Mega Clefable",
+     "nome": "Mega Dragonite",
      "shiny": true
     },
     {
      "nome": "Mega Tyranitar",
      "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
     }
    ]
   },
   {
-   "semanal": 47,
+   "semanal": 42,
    "mensal": 29,
    "time": [
     {
@@ -1226,15 +1096,67 @@
    ]
   },
   {
-   "semanal": 48,
-   "mensal": 49,
+   "semanal": 43,
+   "mensal": 43,
    "time": [
     {
      "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 44,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Clefable",
+     "shiny": true
+    },
+    {
      "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 45,
+   "mensal": 46,
+   "time": [
+    {
+     "nome": "Electivire",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
@@ -1246,13 +1168,65 @@
      "shiny": true
     },
     {
-     "nome": "Mega Gallade",
+     "nome": "Mega Aggron",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 49,
+   "semanal": 46,
+   "mensal": 52,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Clefable",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 47,
+   "mensal": 53,
+   "time": [
+    {
+     "nome": "Glaceon",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Steelix",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 48,
    "mensal": 97,
    "time": [
     {
@@ -1278,19 +1252,71 @@
    ]
   },
   {
-   "semanal": 50,
-   "mensal": 48,
+   "semanal": 49,
+   "mensal": 60,
    "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Clefable",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 50,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
     {
      "nome": "Mega Gyarados",
      "shiny": true
     },
     {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 51,
+   "mensal": null,
+   "time": [
+    {
      "nome": "Mega Dragonite",
      "shiny": true
     },
     {
-     "nome": "Mega Camerupt",
+     "nome": "Mega Ampharos",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Altaria",
      "shiny": true
     },
     {
@@ -1298,21 +1324,17 @@
      "shiny": true
     },
     {
-     "nome": "Mega Lucario Z",
+     "nome": "Mega Charizard X",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 51,
-   "mensal": 54,
+   "semanal": 52,
+   "mensal": 90,
    "time": [
     {
-     "nome": "Magnezone",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Venusaur",
+     "nome": "Sylveon",
      "shiny": true
     },
     {
@@ -1324,33 +1346,11 @@
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 52,
-   "mensal": 53,
-   "time": [
-    {
-     "nome": "Glaceon",
+     "nome": "Mega Dragonite",
      "shiny": true
     },
     {
-     "nome": "Mega Steelix",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
+     "nome": "Mega Tyranitar",
      "shiny": true
     }
    ]
@@ -1383,7 +1383,33 @@
   },
   {
    "semanal": 54,
-   "mensal": 45,
+   "mensal": 83,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Alakazam",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 55,
+   "mensal": 44,
    "time": [
     {
      "nome": "Mega Venusaur",
@@ -1398,89 +1424,63 @@
      "shiny": true
     },
     {
-     "nome": "Mega Steelix",
+     "nome": "Mega Clefable",
      "shiny": true
     },
     {
      "nome": "Mega Tyranitar",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 55,
-   "mensal": 78,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gengar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
      "shiny": true
     }
    ]
   },
   {
    "semanal": 56,
-   "mensal": 84,
+   "mensal": 27,
    "time": [
     {
-     "nome": "Vaporeon",
+     "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
-     "nome": "Magcargo",
+     "nome": "Mega Clefable",
      "shiny": true
     },
     {
-     "nome": "Mega Tyranitar",
+     "nome": "Mega Aerodactyl",
      "shiny": true
     },
     {
-     "nome": "Mega Altaria",
+     "nome": "Mega Dragonite",
      "shiny": true
     },
     {
-     "nome": "Mega Lucario Z",
+     "nome": "Mega Garchomp",
      "shiny": true
     }
    ]
   },
   {
    "semanal": 57,
-   "mensal": 34,
+   "mensal": 70,
    "time": [
     {
-     "nome": "Dragonite",
+     "nome": "Poliwrath",
      "shiny": true
     },
     {
-     "nome": "Mega Sceptile",
+     "nome": "Mega Gyarados",
      "shiny": true
     },
     {
-     "nome": "Mega Swampert",
+     "nome": "Mega Blaziken",
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
+     "nome": "Mega Camerupt",
      "shiny": true
     },
     {
-     "nome": "Mega Charizard X",
+     "nome": "Mega Abomasnow",
      "shiny": true
     }
    ]
@@ -1490,23 +1490,23 @@
    "mensal": null,
    "time": [
     {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
      "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
-     "nome": "Mega Gyarados",
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
      "shiny": true
     },
     {
      "nome": "Mega Gardevoir",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
      "shiny": true
     }
    ]
@@ -1539,32 +1539,6 @@
   },
   {
    "semanal": 60,
-   "mensal": 35,
-   "time": [
-    {
-     "nome": "Slaking",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blaziken",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 61,
    "mensal": null,
    "time": [
     {
@@ -1580,7 +1554,7 @@
      "shiny": true
     },
     {
-     "nome": "Mega Tyranitar",
+     "nome": "Mega Gardevoir",
      "shiny": true
     },
     {
@@ -1590,111 +1564,7 @@
    ]
   },
   {
-   "semanal": 62,
-   "mensal": 39,
-   "time": [
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 63,
-   "mensal": 46,
-   "time": [
-    {
-     "nome": "Electivire",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Sceptile",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Aggron",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 64,
-   "mensal": 36,
-   "time": [
-    {
-     "nome": "Cloyster",
-     "shiny": true
-    },
-    {
-     "nome": "Ludicolo",
-     "shiny": true
-    },
-    {
-     "nome": "Empoleon",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 65,
-   "mensal": 30,
-   "time": [
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 66,
+   "semanal": 61,
    "mensal": 64,
    "time": [
     {
@@ -1720,167 +1590,11 @@
    ]
   },
   {
-   "semanal": 67,
+   "semanal": 62,
    "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 68,
-   "mensal": 68,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Salamence",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard X",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 69,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 70,
-   "mensal": 63,
-   "time": [
-    {
-     "nome": "Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 71,
-   "mensal": 69,
    "time": [
     {
      "nome": "Empoleon",
-     "shiny": true
-    },
-    {
-     "nome": "Magnezone",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Steelix",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 72,
-   "mensal": 58,
-   "time": [
-    {
-     "nome": "Whiscash",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Metagross",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 73,
-   "mensal": 83,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
@@ -1888,141 +1602,11 @@
      "shiny": true
     },
     {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
      "nome": "Mega Tyranitar",
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 74,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gardevoir",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 75,
-   "mensal": 99,
-   "time": [
-    {
-     "nome": "Mega Venusaur",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 76,
-   "mensal": 59,
-   "time": [
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 77,
-   "mensal": 93,
-   "time": [
-    {
-     "nome": "Snorlax",
-     "shiny": true
-    },
-    {
-     "nome": "Magcargo",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Scizor",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Staraptor",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 78,
-   "mensal": 74,
-   "time": [
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blaziken",
+     "nome": "Mega Metagross",
      "shiny": true
     },
     {
@@ -2032,8 +1616,8 @@
    ]
   },
   {
-   "semanal": 79,
-   "mensal": null,
+   "semanal": 63,
+   "mensal": 66,
    "time": [
     {
      "nome": "Mega Venusaur",
@@ -2044,47 +1628,21 @@
      "shiny": true
     },
     {
-     "nome": "Mega Blastoise",
+     "nome": "Mega Clefable",
      "shiny": true
     },
     {
-     "nome": "Mega Tyranitar",
+     "nome": "Mega Blaziken",
      "shiny": true
     },
     {
-     "nome": "Mega Garchomp",
+     "nome": "Mega Swampert",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 80,
-   "mensal": 51,
-   "time": [
-    {
-     "nome": "Mega Gengar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gardevoir",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 81,
+   "semanal": 64,
    "mensal": 65,
    "time": [
     {
@@ -2110,7 +1668,345 @@
    ]
   },
   {
-   "semanal": 82,
+   "semanal": 65,
+   "mensal": 54,
+   "time": [
+    {
+     "nome": "Magnezone",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 66,
+   "mensal": 68,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Salamence",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard X",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 67,
+   "mensal": 34,
+   "time": [
+    {
+     "nome": "Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard X",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 68,
+   "mensal": 71,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Ampharos",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 69,
+   "mensal": 78,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gengar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 70,
+   "mensal": 84,
+   "time": [
+    {
+     "nome": "Vaporeon",
+     "shiny": true
+    },
+    {
+     "nome": "Magcargo",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Altaria",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 71,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 72,
+   "mensal": 51,
+   "time": [
+    {
+     "nome": "Mega Gengar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gardevoir",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 73,
+   "mensal": 45,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Steelix",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 74,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 75,
+   "mensal": 63,
+   "time": [
+    {
+     "nome": "Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 76,
+   "mensal": 49,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gallade",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 77,
+   "mensal": 87,
+   "time": [
+    {
+     "nome": "Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Scizor",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 78,
    "mensal": null,
    "time": [
     {
@@ -2131,6 +2027,110 @@
     },
     {
      "nome": "Mega Tyranitar",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 79,
+   "mensal": 73,
+   "time": [
+    {
+     "nome": "Slaking",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 80,
+   "mensal": 36,
+   "time": [
+    {
+     "nome": "Cloyster",
+     "shiny": true
+    },
+    {
+     "nome": "Ludicolo",
+     "shiny": true
+    },
+    {
+     "nome": "Empoleon",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 81,
+   "mensal": 99,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 82,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Volcarona",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Greninja",
      "shiny": true
     }
    ]
@@ -2163,14 +2163,14 @@
   },
   {
    "semanal": 84,
-   "mensal": 73,
+   "mensal": 67,
    "time": [
     {
-     "nome": "Slaking",
+     "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
-     "nome": "Mega Charizard Y",
+     "nome": "Mega Alakazam",
      "shiny": true
     },
     {
@@ -2178,11 +2178,11 @@
      "shiny": true
     },
     {
-     "nome": "Mega Meganium",
+     "nome": "Mega Tyranitar",
      "shiny": true
     },
     {
-     "nome": "Mega Tyranitar",
+     "nome": "Mega Abomasnow",
      "shiny": true
     }
    ]
@@ -2196,11 +2196,11 @@
      "shiny": true
     },
     {
-     "nome": "Mega Blastoise",
+     "nome": "Mega Alakazam",
      "shiny": true
     },
     {
-     "nome": "Mega Dragonite",
+     "nome": "Mega Gyarados",
      "shiny": true
     },
     {
@@ -2215,240 +2215,6 @@
   },
   {
    "semanal": 86,
-   "mensal": 90,
-   "time": [
-    {
-     "nome": "Snorlax",
-     "shiny": true
-    },
-    {
-     "nome": "Sylveon",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 87,
-   "mensal": 80,
-   "time": [
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 88,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Blastoise",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 89,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Snorlax",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Salamence",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 90,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Clefable",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Chandelure",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 91,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mantine",
-     "shiny": true
-    },
-    {
-     "nome": "Blissey",
-     "shiny": true
-    },
-    {
-     "nome": "Mr. Rime",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Victreebel",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 92,
-   "mensal": null,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gengar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 93,
-   "mensal": 72,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Gyarados",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 94,
-   "mensal": 81,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 95,
    "mensal": null,
    "time": [
     {
@@ -2474,13 +2240,35 @@
    ]
   },
   {
-   "semanal": 96,
-   "mensal": null,
+   "semanal": 87,
+   "mensal": 76,
    "time": [
     {
-     "nome": "Torterra",
+     "nome": "Togekiss",
      "shiny": true
     },
+    {
+     "nome": "Mega Salamence",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gallade",
+     "shiny": true
+    },
+    {
+     "nome": "Hisuian Typhlosion",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 88,
+   "mensal": null,
+   "time": [
     {
      "nome": "Mega Charizard Y",
      "shiny": true
@@ -2490,7 +2278,63 @@
      "shiny": true
     },
     {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    },
+    {
      "nome": "Mega Metagross",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 89,
+   "mensal": 100,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 90,
+   "mensal": 93,
+   "time": [
+    {
+     "nome": "Snorlax",
+     "shiny": true
+    },
+    {
+     "nome": "Magcargo",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gyarados",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Scizor",
      "shiny": true
     },
     {
@@ -2500,33 +2344,7 @@
    ]
   },
   {
-   "semanal": 97,
-   "mensal": 87,
-   "time": [
-    {
-     "nome": "Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Scizor",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Swampert",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Camerupt",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": 98,
+   "semanal": 91,
    "mensal": 79,
    "time": [
     {
@@ -2552,34 +2370,86 @@
    ]
   },
   {
-   "semanal": 99,
-   "mensal": 91,
+   "semanal": 92,
+   "mensal": 69,
    "time": [
     {
-     "nome": "Venusaur",
-     "shiny": false
-    },
-    {
-     "nome": "Mega Charizard Y",
+     "nome": "Empoleon",
      "shiny": true
     },
     {
-     "nome": "Mega Blastoise",
+     "nome": "Magnezone",
      "shiny": true
     },
     {
-     "nome": "Mega Dragonite",
+     "nome": "Mega Steelix",
      "shiny": true
     },
     {
-     "nome": "Mega Sceptile",
+     "nome": "Mega Metagross",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
      "shiny": true
     }
    ]
   },
   {
-   "semanal": 100,
-   "mensal": 86,
+   "semanal": 93,
+   "mensal": 56,
+   "time": [
+    {
+     "nome": "Venomoth",
+     "shiny": true
+    },
+    {
+     "nome": "Armaldo",
+     "shiny": true
+    },
+    {
+     "nome": "Vespiquen",
+     "shiny": true
+    },
+    {
+     "nome": "Volcarona",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Golisopod",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 94,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Vaporeon",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Gengar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 95,
+   "mensal": null,
    "time": [
     {
      "nome": "Mega Venusaur",
@@ -2598,7 +2468,137 @@
      "shiny": true
     },
     {
-     "nome": "Mega Lucario Z",
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 96,
+   "mensal": 58,
+   "time": [
+    {
+     "nome": "Whiscash",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 97,
+   "mensal": 81,
+   "time": [
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Abomasnow",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 98,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Blissey",
+     "shiny": true
+    },
+    {
+     "nome": "Annihilape",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Camerupt",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 99,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Torterra",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Metagross",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Staraptor",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": 100,
+   "mensal": null,
+   "time": [
+    {
+     "nome": "Floatzel",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Garchomp",
      "shiny": true
     }
    ]
@@ -2709,26 +2709,26 @@
   },
   {
    "semanal": null,
-   "mensal": 56,
+   "mensal": 59,
    "time": [
     {
-     "nome": "Venomoth",
+     "nome": "Mega Charizard Y",
      "shiny": true
     },
     {
-     "nome": "Armaldo",
+     "nome": "Mega Blastoise",
      "shiny": true
     },
     {
-     "nome": "Vespiquen",
+     "nome": "Mega Dragonite",
      "shiny": true
     },
     {
-     "nome": "Volcarona",
+     "nome": "Mega Meganium",
      "shiny": true
     },
     {
-     "nome": "Mega Golisopod",
+     "nome": "Mega Camerupt",
      "shiny": true
     }
    ]
@@ -2761,33 +2761,7 @@
   },
   {
    "semanal": null,
-   "mensal": 67,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Alakazam",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Abomasnow",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": null,
-   "mensal": 71,
+   "mensal": 72,
    "time": [
     {
      "nome": "Mega Charizard Y",
@@ -2798,67 +2772,41 @@
      "shiny": true
     },
     {
-     "nome": "Mega Ampharos",
+     "nome": "Mega Meganium",
      "shiny": true
-    },
-    {
-     "nome": "Mega Garchomp",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": null,
-   "mensal": 75,
-   "time": [
-    {
-     "nome": "Charizard",
-     "shiny": false
-    },
-    {
-     "nome": "Simisear",
-     "shiny": false
-    },
-    {
-     "nome": "Swoobat",
-     "shiny": false
-    },
-    {
-     "nome": "Chandelure",
-     "shiny": false
     },
     {
      "nome": "Mega Tyranitar",
      "shiny": true
+    },
+    {
+     "nome": "Mega Swampert",
+     "shiny": true
     }
    ]
   },
   {
    "semanal": null,
-   "mensal": 76,
+   "mensal": 74,
    "time": [
     {
-     "nome": "Togekiss",
+     "nome": "Mega Blastoise",
      "shiny": true
     },
     {
-     "nome": "Mega Salamence",
+     "nome": "Mega Meganium",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blaziken",
      "shiny": true
     },
     {
      "nome": "Mega Gallade",
-     "shiny": true
-    },
-    {
-     "nome": "Hisuian Typhlosion",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
      "shiny": true
     }
    ]
@@ -2885,6 +2833,32 @@
     },
     {
      "nome": "Mega Camerupt",
+     "shiny": true
+    }
+   ]
+  },
+  {
+   "semanal": null,
+   "mensal": 86,
+   "time": [
+    {
+     "nome": "Mega Venusaur",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Tyranitar",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Lucario Z",
      "shiny": true
     }
    ]
@@ -2938,6 +2912,32 @@
     {
      "nome": "Mega Tyranitar",
      "shiny": false
+    }
+   ]
+  },
+  {
+   "semanal": null,
+   "mensal": 91,
+   "time": [
+    {
+     "nome": "Venusaur",
+     "shiny": false
+    },
+    {
+     "nome": "Mega Charizard Y",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Blastoise",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Dragonite",
+     "shiny": true
+    },
+    {
+     "nome": "Mega Sceptile",
+     "shiny": true
     }
    ]
   },
@@ -3015,32 +3015,6 @@
     },
     {
      "nome": "Mega Camerupt",
-     "shiny": true
-    }
-   ]
-  },
-  {
-   "semanal": null,
-   "mensal": 100,
-   "time": [
-    {
-     "nome": "Mega Charizard Y",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Dragonite",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Meganium",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Tyranitar",
-     "shiny": true
-    },
-    {
-     "nome": "Mega Lucario Z",
      "shiny": true
     }
    ]
