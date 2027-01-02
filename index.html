@@ -808,7 +808,7 @@ try { time = JSON.parse(localStorage.getItem('time') || '[]').map(n => n && POR.
 const novoFiltro = () => ({ tipos: [], papel: '', q: '' });
 const F = {
   gal: { ...novoFiltro(), passiva: false, mega: false, lend: false, versao: 'juntos', ordem: 'nota', n: 60 },
-  tier: { tipos: [], lend: false, papel: '', versao: 'real', abertos: {} },
+  tier: { tipos: [], lend: false, passiva: false, papel: '', versao: 'real', abertos: {} },
   time: { ...novoFiltro(), n: 40 },
   meta: { todos: false, n: 20, elo: 'challenger', rank: 'alto', ordem: 'uso', todos100: false },
   passivas: { quem: '', abertas: {} },
@@ -943,21 +943,21 @@ function tierReal(f) {
   const lista = Object.entries(AGORA.uso).map(([k, v]) => {
     const [n, sh] = k.split('|');
     return { p: POR.get(n), shiny: sh === '1', v, antes: ANTES ? ANTES.uso[k] || 0 : null };
-  }).filter(x => x.p && noPapel(x.p, f.papel) && f.tipos.every(t => x.p.t.includes(t)))
+  }).filter(x => x.p && noPapel(x.p, f.papel) && (!f.passiva || x.p.p) && f.tipos.every(t => x.p.t.includes(t)))
     .sort((a, b) => b.v - a.v);
   let ant = Infinity;
   const html = FAIXAS_REAIS.map(([nome, min]) => {
     const dentro = lista.filter(x => x.v >= min && x.v < ant);
     ant = min;
-    const aberta = nome === 'S' || nome === 'A' || nome === 'B' || f.abertos[nome];
+    const aberta = nome === 'S' || nome === 'A' || nome === 'B' || f.passiva || f.abertos[nome];
     const corpo = !dentro.length ? `<div class="tier-vazio">Ninguém na faixa ${nome}.</div>`
       : !aberta ? `<div class="tier-vazio"><button class="btn" data-abre="${nome}">Mostrar faixa ${nome} (${dentro.length})</button></div>`
-      : `<div class="pokes">${dentro.map(x => card(x.p, { shiny: x.shiny, nota: num(x.v) + '%', extra: x.antes === null ? '' : seta(x.v, x.antes) })).join('').replace(/title="Nota estimada"/g, 'title="% das equipes do topo"')}</div>`;
+      : `<div class="pokes">${dentro.map(x => card(x.p, { shiny: x.shiny, nota: num(x.v) + '%', extra: [f.passiva ? esc(x.p.p) : '', x.antes === null ? '' : seta(x.v, x.antes)].filter(Boolean).join(' ') })).join('').replace(/title="Nota estimada"/g, 'title="% das equipes do topo"')}</div>`;
     return `<div class="tier ${slug(nome)}"><div class="tier-rot"><b>${nome}</b><span>${dentro.length} Pokémon</span></div>${corpo}</div>`;
   }).join('');
   return `<div class="card filtros-card">
     <div class="row barra-filtros">${seg('tier.versao', f.versao, VERSOES_TIER)}${botaoMenu('tier')}</div>
-    ${painelMenu('tier')}
+    ${painelMenu('tier', { extras: marca('tier.passiva', f.passiva, 'Com passiva') })}
     <p class="mut">O que o topo está usando de verdade: o número é em quantas das ${AGORA.times} equipes (top 100 da semana e do mês) o Pokémon aparece em ${br(AGORA.data)}.${ANTES ? ` A seta compara com ${br(ANTES.data)}, em pontos.` : ''} S = 25% ou mais, A = 12%, B = 6%, C = 2%.</p></div>
     <div class="tiers">${html}</div>`;
 }
@@ -966,7 +966,7 @@ function abaTiers() {
   if (F.tier.versao === 'real') return tierReal(F.tier);
   const f = F.tier, frente = !f.papel || f.papel === 'frente';
   const shiny = f.versao === 'shiny';
-  const ord = E.filter(p => (f.lend || !ehLendario(p)) && p.m.length && noPapel(p, f.papel || 'frente') && (!shiny || p.sh) && f.tipos.every(t => p.t.includes(t)))
+  const ord = E.filter(p => (f.lend || !ehLendario(p)) && p.m.length && noPapel(p, f.papel || 'frente') && (!f.passiva || p.p) && (!shiny || p.sh) && f.tipos.every(t => p.t.includes(t)))
     .sort((a, b) => notaMeta(b) - notaMeta(a));
   let ant = Infinity, total = 0;
   const faixas = cortes(frente, f.versao).map(([nome, min]) => {
@@ -975,18 +975,18 @@ function abaTiers() {
     return [nome, dentro];
   });
   const html = faixas.map(([nome, dentro]) => {
-    const aberta = nome === 'S' || nome === 'A' || f.abertos[nome];
+    const aberta = nome === 'S' || nome === 'A' || f.passiva || f.abertos[nome];
     const rot = `<div class="tier-rot"><b>${nome}</b><span>${dentro.length} Pokémon</span></div>`;
     let corpo;
     if (!dentro.length) corpo = `<div class="tier-vazio">Ninguém ${f.tipos.length ? 'deste tipo ' : ''}na faixa ${nome}.</div>`;
     else if (!aberta) corpo = `<div class="tier-vazio"><button class="btn" data-abre="${nome}">Mostrar faixa ${nome} (${dentro.length})</button></div>`;
-    else corpo = `<div class="pokes">${dentro.slice(0, 80).map(p => card(p, { shiny, nota: notaMeta(p).toFixed(0) })).join('')}${dentro.length > 80 ? `<span class="mut">+${dentro.length - 80} (use o filtro de tipo)</span>` : ''}</div>`;
+    else corpo = `<div class="pokes">${dentro.slice(0, 80).map(p => card(p, { shiny, nota: notaMeta(p).toFixed(0), extra: f.passiva ? esc(p.p) : '' })).join('')}${dentro.length > 80 ? `<span class="mut">+${dentro.length - 80} (use o filtro de tipo)</span>` : ''}</div>`;
     return `<div class="tier ${slug(nome)}">${rot}${corpo}</div>`;
   }).join('');
   return `<div class="card filtros-card">
     <div class="row barra-filtros">${seg('tier.versao', f.versao, VERSOES_TIER)}${botaoMenu('tier')}</div>
     ${seg('tier.papel', frente ? 'frente' : 'atirador', [['frente', 'Linha de frente<small>corpo a corpo</small>'], ['atirador', 'Atirador<small>bate de longe</small>']])}
-    ${painelMenu('tier', { posicao: false, extras: marca('tier.lend', f.lend, 'Lendários e bosses') })}
+    ${painelMenu('tier', { posicao: false, extras: marca('tier.passiva', f.passiva, 'Com passiva') + marca('tier.lend', f.lend, 'Lendários e bosses') })}
     <p class="mut">${shiny ? 'Só quem tem Shiny no jogo, na versão Shiny, contra o meta.' : 'Todos sem shiny, comparados entre si. Serve para montar composição sem shiny: não quer dizer que aguenta o meta shiny.'} 50 = empate. É uma estimativa, veja o "?" no topo.</p></div>
     <div class="tiers">${html}</div>
     ${total ? '' : vazio('Só há Pokémon abaixo da faixa C.', '<button class="btn" data-vergaleria="">Ver na galeria</button>')}`;
@@ -1837,7 +1837,7 @@ document.addEventListener('click', e => {
     salvar(); desenhar();
     $('.tabuleiro').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
-  else if (d.limpa) { const f = F[d.limpa]; f.tipos = []; f.papel = ''; if (d.limpa !== 'tier') f.q = ''; if (d.limpa !== 'time') f.lend = false; if (d.limpa === 'gal') { f.passiva = f.mega = false; busca.value = ''; } desenhar(); }
+  else if (d.limpa) { const f = F[d.limpa]; f.tipos = []; f.papel = ''; if (d.limpa !== 'tier') f.q = ''; if (d.limpa !== 'time') f.lend = false; if (d.limpa === 'tier') f.passiva = false; if (d.limpa === 'gal') { f.passiva = f.mega = false; busca.value = ''; } desenhar(); }
   else if (d.menu) { F[d.menu].menu = !F[d.menu].menu; desenhar(); }
   else if (d.tirafiltro) {
     const [tela, chave, tipo] = d.tirafiltro.split(':'), f = F[tela];
@@ -1846,7 +1846,7 @@ document.addEventListener('click', e => {
   }
   else if (d.mais) { F[d.mais].n += d.mais === 'gal' ? 60 : d.mais === 'time' ? 40 : 20; desenhar(); }
   else if (d.abre) { F.tier.abertos[d.abre] = true; desenhar(); }
-  else if (d.vergaleria !== undefined) { Object.assign(F.gal, novoFiltro(), { tipos: d.vergaleria ? [d.vergaleria] : F.tier.tipos.slice(), passiva: false, mega: false, n: 60 }); irPara('pokemon'); }
+  else if (d.vergaleria !== undefined) { Object.assign(F.gal, novoFiltro(), { tipos: d.vergaleria ? [d.vergaleria] : F.tier.tipos.slice(), passiva: F.tier.passiva, mega: false, n: 60 }); irPara('pokemon'); }
   else if (d.verpassiva) { F.passivas.abertas[d.verpassiva] = !F.passivas.abertas[d.verpassiva]; desenhar(); }
   else if (d.guarda !== undefined) {
     const x = lerFichas(F.aval.texto)[+d.guarda], p = POR.get(F.aval.como[d.guarda]) || x.p;
