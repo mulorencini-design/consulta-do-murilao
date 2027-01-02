@@ -888,7 +888,7 @@ function painelMenu(tela, { posicao: comPosicao = true, extras = '' } = {}) {
     ${grupo('Alcance <small>do atirador</small>', seg(`${tela}.papel`, f.papel, [['atirador', 'Qualquer'], ['2', '2 casas'], ['3', '3 casas'], ['4', '4 casas']]))}
     ${extras ? grupo('Mostrar', extras) : ''}
   </div>`;
-  const etiquetas = !ligados.length ? '' : `<div class="row ligados">${ligados.map(([k, r]) => `<button class="ligado" data-tira="${tela}:${k}" aria-label="Tirar filtro ${r}">${r}<span aria-hidden="true">✕</span></button>`).join('')}<button class="btn peq" data-limpa="${tela}">Limpar tudo</button></div>`;
+  const etiquetas = !ligados.length ? '' : `<div class="row ligados">${ligados.map(([k, r]) => `<button class="ligado" data-tirafiltro="${tela}:${k}" aria-label="Tirar filtro ${r}">${r}<span aria-hidden="true">✕</span></button>`).join('')}<button class="btn peq" data-limpa="${tela}">Limpar tudo</button></div>`;
   return painel + etiquetas;
 }
 const temFiltro = f => f.tipos.length || f.papel || f.q || f.passiva || f.mega;
@@ -1839,8 +1839,8 @@ document.addEventListener('click', e => {
   }
   else if (d.limpa) { const f = F[d.limpa]; f.tipos = []; f.papel = ''; if (d.limpa !== 'tier') f.q = ''; if (d.limpa !== 'time') f.lend = false; if (d.limpa === 'gal') { f.passiva = f.mega = false; busca.value = ''; } desenhar(); }
   else if (d.menu) { F[d.menu].menu = !F[d.menu].menu; desenhar(); }
-  else if (d.tira) {
-    const [tela, chave, tipo] = d.tira.split(':'), f = F[tela];
+  else if (d.tirafiltro) {
+    const [tela, chave, tipo] = d.tirafiltro.split(':'), f = F[tela];
     if (chave === 'tipo') f.tipos = f.tipos.filter(t => t !== tipo); else f[chave] = chave === 'papel' ? '' : false;
     desenhar();
   }
